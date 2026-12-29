@@ -1,950 +1,1189 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Ôn tập Hoá học 10 — GDPT 2018</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --card-alt: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #2563eb;
-      --primary-fg: #ffffff;
-      --link: #1d4ed8;
-      --success: #16a34a;
-      --error: #dc2626;
-      --c1: #2563eb;
-      --c2: #0891b2;
-      --c3: #7c3aed;
-      --c4: #ea580c;
-      --c5: #db2777;
-      --c6: #0d9488;
-    }
-    html.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-alt: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-fg: #ffffff;
-      --link: #60a5fa;
-      --success: #22c55e;
-      --error: #f87171;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-text-size-adjust: 100%;
-    }
-    .container { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding-bottom: 14px; border-bottom: 1px solid var(--border);
-    }
-    h1 { margin: 0; font-size: 20px; font-weight: 700; }
-    .subtitle { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .progress-box {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px;
-    }
-    .progress-track { width: 80px; height: 8px; border-radius: 99px; background: var(--card-alt); overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
-    .btn {
-      cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text);
-      border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 500;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .btn:hover { border-color: var(--primary); }
-    .btn-sm { padding: 4px 10px; font-size: 12px; }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-    .tab-btn { white-space: nowrap; flex-shrink: 0; }
-    .tab-btn[aria-selected="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-    .hidden { display: none !important; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
-    }
-    .grid-map { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 900px) { .grid-map { grid-template-columns: 2fr 1fr; } }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .input, .select {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none;
-    }
-    .input { flex: 1; min-width: 200px; }
-    .input:focus, .select:focus { border-color: var(--primary); }
-    .svg-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .chapter-node { cursor: pointer; }
-    .chapter-node:hover { opacity: 0.9; }
-    .badge {
-      display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px;
-      border-radius: 6px; background: var(--card-alt); color: var(--text);
-    }
-    .lesson-pill {
-      display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 6px;
-      background: var(--card-alt); margin: 2px 4px 2px 0;
-    }
-    .formula-row {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--card-alt); border-radius: 8px; padding: 8px 10px; margin-top: 6px;
-    }
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { background: var(--card-alt); color: var(--muted); font-weight: 600; }
-    .rxn-card { border: 1px solid var(--border); border-radius: 12px; background: var(--card); overflow: hidden; }
-    .rxn-card.open { border-color: var(--primary); }
-    .rxn-head {
-      width: 100%; text-align: left; background: transparent; border: 0; color: inherit;
-      padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
-    }
-    .rxn-eq {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
-      padding: 8px 10px; overflow-x: auto; white-space: nowrap; font-size: 15px;
-    }
-    .rxn-body {
-      padding: 12px 14px; border-top: 1px solid var(--border); background: var(--bg);
-      font-size: 13px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .quiz-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
-    .quiz-opts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
-    @media (min-width: 600px) { .quiz-opts { grid-template-columns: 1fr 1fr; } }
-    .quiz-opt {
-      text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; font-size: 13px;
-    }
-    .quiz-opt.correct { border-color: var(--success); background: rgba(22, 163, 74, 0.14); font-weight: 600; }
-    .quiz-opt.wrong { border-color: var(--error); background: rgba(220, 38, 38, 0.14); }
-    .quiz-opt.dim { opacity: 0.6; }
-
-    /* Chuẩn hoá ký hiệu Toán - Hoá học */
-    .chem, .math { font-family: "Cambria Math", "Times New Roman", Georgia, serif; letter-spacing: 0.01em; }
-    sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
-    sup { top: -0.45em; }
-    sub { bottom: -0.22em; }
-    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.2em; font-size: 0.92em; }
-    .frac-num { border-bottom: 1.5px solid currentColor; padding: 0 0.25em 2px; line-height: 1.15; }
-    .frac-den { padding: 2px 0.25em 0; line-height: 1.15; }
-    .nuclide { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 0.1em; }
-    .nuclide-az { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: 0.72em; line-height: 1.05; margin-right: 1px; }
-    .ox { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; line-height: 1.05; margin: 0 1px; }
-    .ox-num { font-size: 0.7em; font-weight: 700; color: var(--primary); line-height: 1; margin-bottom: 1px; }
-    .rxn-arrow { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.4em; line-height: 1; }
-    .rxn-cond { font-size: 0.72em; color: var(--muted); margin-bottom: -2px; white-space: nowrap; }
-    .overbar { text-decoration: overline; }
-    ul.clean { margin: 8px 0; padding-left: 18px; }
-    ul.clean li { margin-bottom: 5px; }
-    .muted { color: var(--muted); }
-    .link-btn { background: none; border: 0; color: var(--link); cursor: pointer; font-size: 12px; font-weight: 600; padding: 0; }
-    .link-btn:hover { text-decoration: underline; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Hóa 10 Quest | Học mà chơi</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#18283d;--line:#263b54;--text:#edf4ff;--muted:#a9bbd0;--cyan:#64d9e8;--lime:#b7ef85;--pink:#ff9fbd;--gold:#ffd477;--danger:#ff8d8d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0%,#19344b 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{padding:20px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#0b1220dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:.4px;font-size:19px}.brand span{color:var(--cyan)}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.pill{background:var(--panel2);border:1px solid var(--line);padding:7px 12px;border-radius:99px;color:var(--muted);font-size:13px}.pill b{color:var(--gold)}
+main{max-width:1120px;margin:auto;padding:28px 18px 70px}
+.hero{padding:30px;border:1px solid #31516a;border-radius:24px;background:linear-gradient(120deg,#163047,#17263a 65%,#292d47);position:relative;overflow:hidden}
+.hero:after{content:"⚛";position:absolute;right:30px;top:-25px;font-size:150px;color:#b5f4ff12;pointer-events:none}
+.eyebrow{color:var(--cyan);font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:1.5px}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:10px 0}
+.hero p{max-width:650px;color:#c6d6e7;margin-bottom:20px}
+.primary{background:var(--cyan);color:#09202b;font-weight:800;padding:11px 17px;border-radius:12px;transition:transform .12s ease,filter .12s ease}
+.primary:hover:not(:disabled){filter:brightness(1.06)}
+.primary:active:not(:disabled){transform:translateY(1px)}
+.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 14px;border-radius:11px;transition:border-color .12s ease,background .12s ease}
+.secondary:hover:not(:disabled){border-color:var(--cyan);background:#1f334d}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0;-webkit-overflow-scrolling:touch}
+.tab{white-space:nowrap;padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:all .12s ease}
+.tab:hover{border-color:#3c8190;color:var(--text)}
+.tab.active{background:#1d4353;color:var(--cyan);border-color:#3c8190}
+.section{display:none}.section.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0 18px}
+.section h2{margin:0;font-size:25px}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:18px}
+.card h3{margin:8px 0}.icon{font-size:27px}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--cyan);font-weight:800}
+.card p{color:var(--muted);margin:7px 0 14px}.card button.full{width:100%;text-align:left}
+.lesson-layout{display:grid;grid-template-columns:250px 1fr;gap:15px}
+.lesson-list{display:grid;gap:8px;align-content:start}
+.lesson-btn{padding:12px;text-align:left;border-radius:12px;background:var(--panel);color:var(--muted);border:1px solid var(--line);transition:all .12s ease}
+.lesson-btn:hover{border-color:#3c8190;color:var(--text)}
+.lesson-btn.active{color:var(--cyan);border-color:var(--cyan);background:#153344}
+.lesson-content{min-height:300px}
+.formula{padding:13px;background:#0b1726;border:1px dashed #42617b;border-radius:12px;font-size:18px;text-align:center;margin:14px 0;color:var(--gold);overflow-wrap:anywhere}
+.note{border-left:3px solid var(--gold);padding:10px 13px;background:#302a1b55;color:#e9d9b5;border-radius:0 10px 10px 0;margin:13px 0}
+.question{font-size:19px;font-weight:750;margin:12px 0 18px}
+.answers{display:grid;gap:9px}
+.answer{padding:12px 14px;text-align:left;background:#0d1928;border:1px solid var(--line);color:var(--text);border-radius:12px;transition:border-color .12s ease,background .12s ease}
+.answer:hover:not(:disabled){border-color:var(--cyan);background:#13253b}
+.answer.correct{border-color:var(--lime);background:#193522;color:#e8ffe2}
+.answer.wrong{border-color:var(--danger);background:#3a2028;color:#ffe0e0}
+.feedback{padding:12px;border-radius:11px;margin-top:12px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#183425;color:#c9f5be;border:1px solid #2f6b47}
+.feedback.bad{background:#3a2028;color:#ffd0d0;border:1px solid #6b2f3d}
+.progress{height:9px;background:#26384b;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:0%;transition:width .3s ease}
+input{width:100%;padding:12px;border-radius:10px;background:#0b1726;border:1px solid var(--line);color:var(--text);margin:6px 0 12px}
+select{padding:9px 12px;border-radius:10px;background:#0b1726;border:1px solid var(--line);color:var(--text);cursor:pointer}
+.quiz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;max-width:760px}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.topic-badge{background:#153344;color:var(--cyan);border:1px solid #2b6273;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.riddle-box{max-width:720px}
+.small{font-size:13px;color:var(--muted)}
+.btn-row{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+footer{text-align:center;color:#7890a8;font-size:12px;padding:25px}
+@media(max-width:720px){
+  .lesson-layout{grid-template-columns:1fr}
+  .lesson-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:23px}
+  .hero:after{right:8px;font-size:100px}
+  .quiz-controls select{flex:1 1 140px}
+}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Ôn tập Hoá học lớp 10 (GDPT 2018)</h1>
-        <p class="subtitle">Bản độc lập (chạy offline trên iPhone, Android, máy tính) — Chia sẻ trực tiếp cho học sinh</p>
-      </div>
-      <div class="header-actions">
-        <div class="progress-box">
-          <span class="muted">Tiến độ:</span>
-          <div class="progress-track"><div id="progress-bar" class="progress-fill" style="width: 0%"></div></div>
-          <strong id="progress-text">0/7</strong>
-        </div>
-        <button type="button" id="theme-toggle" class="btn btn-sm">Giao diện tối</button>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist">
-      <button type="button" class="btn tab-btn" data-tab="map" aria-selected="true">Sơ đồ liên kết</button>
-      <button type="button" class="btn tab-btn" data-tab="chapters" aria-selected="false">Chương trình & 7 chương</button>
-      <button type="button" class="btn tab-btn" data-tab="reactions" aria-selected="false">Phản ứng hoá học</button>
-      <button type="button" class="btn tab-btn" data-tab="formulas" aria-selected="false">Bảng công thức</button>
-      <button type="button" class="btn tab-btn" data-tab="quiz" aria-selected="false">Trắc nghiệm (10 câu)</button>
-    </nav>
-
-    <!-- TAB 1: Concept Map -->
-    <section id="tab-map" class="tab-panel grid-map">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-          <strong style="font-size:14px;">Bản đồ tư duy mối liên hệ giữa 7 chương</strong>
-          <span class="muted" style="font-size:12px;">Nhấn vào một ô để xem chi tiết</span>
-        </div>
-        <div class="svg-wrap">
-          <svg id="concept-svg" viewBox="0 0 700 420" style="width:100%;height:auto;min-width:540px;">
-            <defs>
-              <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)" opacity="0.7" />
-              </marker>
-            </defs>
-            <g id="map-edges" stroke="var(--muted)" stroke-width="1.5" fill="none" opacity="0.55">
-              <line data-from="1" data-to="2" x1="188" y1="75" x2="290" y2="75" marker-end="url(#arrow)" />
-              <line data-from="1" data-to="3" x1="110" y1="103" x2="110" y2="180" marker-end="url(#arrow)" />
-              <line data-from="2" data-to="3" x1="310" y1="103" x2="180" y2="182" marker-end="url(#arrow)" />
-              <line data-from="2" data-to="7" x1="448" y1="75" x2="535" y2="180" marker-end="url(#arrow)" />
-              <line data-from="3" data-to="4" x1="188" y1="210" x2="275" y2="210" marker-end="url(#arrow)" />
-              <line data-from="3" data-to="5" x1="110" y1="238" x2="175" y2="318" marker-end="url(#arrow)" />
-              <line data-from="4" data-to="7" x1="433" y1="210" x2="505" y2="210" marker-end="url(#arrow)" />
-              <line data-from="5" data-to="6" x1="303" y1="345" x2="385" y2="345" marker-end="url(#arrow)" />
-              <line data-from="6" data-to="7" x1="505" y1="317" x2="575" y2="240" marker-end="url(#arrow)" />
-            </g>
-            <g id="map-nodes"></g>
-          </svg>
-        </div>
-        <p class="muted" style="font-size:12px;margin:8px 0 0;">
-          Lộ trình gợi ý: <strong>Chương 1 &rarr; 2 &rarr; 3</strong> (cấu trúc vi mô) &rarr; <strong>Chương 4, 5, 6</strong> (cơ chế &amp; năng lượng) &rarr; <strong>Chương 7</strong> (nhóm Halogen).
-        </p>
-      </div>
-
-      <aside class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-        <div id="map-detail-body"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
-            <input id="detail-mastered" type="checkbox" style="width:16px;height:16px;accent-color:var(--primary);" />
-            <span>Đã nắm vững</span>
-          </label>
-          <div style="display:flex;gap:12px;">
-            <button type="button" id="goto-reactions-btn" class="link-btn">Xem phản ứng &rarr;</button>
-            <button type="button" id="goto-chapter-btn" class="link-btn">Chi tiết &rarr;</button>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- TAB 2: Chapters & Curriculum -->
-    <section id="tab-chapters" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="toolbar">
-        <input id="chapter-search" type="text" class="input" placeholder="Tìm bài học, khái niệm, công thức (vd: octet, enthalpy, Van 't Hoff)..." />
-        <select id="book-select" class="select">
-          <option value="kntt">Bộ Kết nối tri thức (KNTT)</option>
-          <option value="ctst">Bộ Chân trời sáng tạo (CTST)</option>
-          <option value="cd">Bộ Cánh diều (CD)</option>
-        </select>
-      </div>
-      <div id="chapters-grid" class="grid-2"></div>
-    </section>
-
-    <!-- TAB 3: Reactions -->
-    <section id="tab-reactions" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="toolbar">
-        <input id="reaction-search" type="text" class="input" placeholder="Tìm chất hoặc phương trình (vd: Cl2, Fe, AgNO3, HCl)..." />
-        <select id="reaction-filter" class="select">
-          <option value="all">Tất cả loại phản ứng</option>
-          <option value="redox">Oxi hoá – khử (Ch.4)</option>
-          <option value="energy">Năng lượng phản ứng (Ch.5)</option>
-          <option value="halogen">Halogen &amp; Hydrohalic acid (Ch.7)</option>
-          <option value="test">Nhận biết ion halide (Ch.7)</option>
-        </select>
-      </div>
-      <p class="muted" style="font-size:12px;margin:0;">Nhấn vào từng thẻ phản ứng để xem điều kiện, hiện tượng quan sát và số oxi hoá / biến thiên enthalpy.</p>
-      <div id="reactions-list" class="grid-2"></div>
-    </section>
-
-    <!-- TAB 4: Formulas -->
-    <section id="tab-formulas" class="tab-panel hidden">
-      <div class="card" style="padding:0;overflow:hidden;">
-        <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <strong style="font-size:14px;">Tổng hợp công thức trọng tâm Hoá học 10</strong>
-          <select id="formula-filter" class="select" style="padding:5px 10px;font-size:12px;">
-            <option value="all">Tất cả chương</option>
-          </select>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Chương</th>
-                <th>Tên công thức</th>
-                <th>Biểu thức</th>
-                <th>Ghi chú</th>
-              </tr>
-            </thead>
-            <tbody id="formulas-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: Quiz -->
-    <section id="tab-quiz" class="tab-panel hidden">
-      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);">
-          <div>
-            <strong style="font-size:15px;">Kiểm tra nhanh kiến thức Hoá học 10</strong>
-            <p class="muted" style="font-size:12px;margin:2px 0 0;">10 câu hỏi bao phủ cả 7 chương — nhấn chọn đáp án để xem giải thích</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="quiz-score" class="badge">Điểm: 0/10</span>
-            <button type="button" id="quiz-reset" class="btn btn-sm">Làm lại</button>
-          </div>
-        </div>
-        <div id="quiz-container" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </div>
-    </section>
+<header>
+  <div class="brand">⚛ HÓA <span>10 QUEST</span></div>
+  <div class="stats">
+    <div class="pill">⭐ Điểm: <b id="score">0</b></div>
+    <div class="pill">🔥 Chuỗi đúng: <b id="streak">0</b></div>
+    <div class="pill">📚 Đã học: <b id="learned">0</b></div>
   </div>
+</header>
 
-  <script>
-    const frac = (num, den) => `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
-    const nuclide = (A, Z, X) => `<span class="nuclide"><span class="nuclide-az"><span>${A}</span><span>${Z}</span></span><span>${X}</span></span>`;
-    const ox = (num, el) => `<span class="ox"><span class="ox-num">${num}</span><span>${el}</span></span>`;
-    const arrow = (cond = "") => `<span class="rxn-arrow">${cond ? `<span class="rxn-cond">${cond}</span>` : ""}<span>&rarr;</span></span>`;
+<main>
+  <section class="hero">
+    <div class="eyebrow">Study • Play • Discover</div>
+    <h1>Học Hóa học,<br>mở khóa tư duy.</h1>
+    <p>Học kiến thức theo từng chặng, làm quiz, giải câu đố mẹo và tích lũy điểm. Không cần học vẹt như một chiếc máy photocopy.</p>
+    <button type="button" class="primary" id="startBtn">Bắt đầu hành trình →</button>
+  </section>
 
-    const CHAPTERS = [
-      {
-        id: 1, short: "Cấu tạo nguyên tử", title: "Chương 1: Cấu tạo nguyên tử", color: "var(--c1)", pos: { x: 110, y: 75 },
-        summary: "Thành phần hạt nhân và lớp vỏ, số hiệu nguyên tử Z, số khối A, đồng vị, orbital nguyên tử (AO) và cấu hình electron.",
-        lessons: {
-          kntt: ["Bài 1: Nhập môn Hoá học", "Bài 2: Thành phần của nguyên tử", "Bài 3: Nguyên tố hoá học", "Bài 4: Cấu trúc lớp vỏ electron của nguyên tử"],
-          ctst: ["Bài 1: Nhập môn Hoá học", "Bài 2: Thành phần của nguyên tử", "Bài 3: Nguyên tố hoá học", "Bài 4: Mô hình nguyên tử và orbital nguyên tử", "Bài 5: Lớp, phân lớp và cấu hình electron"],
-          cd: ["Bài 1: Nhập môn Hoá học", "Bài 2: Thành phần của nguyên tử", "Bài 3: Nguyên tố hoá học", "Bài 4: Mô hình nguyên tử và orbital nguyên tử", "Bài 5: Lớp, phân lớp và cấu hình electron"]
-        },
-        concepts: [
-          "Nguyên tử gồm hạt nhân (proton p, neutron n) và lớp vỏ (electron e).",
-          "Trong nguyên tử trung hoà: số hiệu nguyên tử <i>Z</i> = số p = số e.",
-          `Số khối <i>A</i> = <i>Z</i> + <i>N</i>. Kí hiệu nguyên tử: <span class="chem" style="font-weight:700;">${nuclide("A", "Z", "X")}</span>.`,
-          "Đồng vị: các nguyên tử có cùng số proton (<i>Z</i>) nhưng khác số neutron (<i>N</i>).",
-          `Thứ tự mức năng lượng: <span class="chem">1s 2s 2p 3s 3p 4s 3d 4p ...</span>`,
-          "Nguyên lí vững bền, nguyên lí Pauli (tối đa 2 electron/AO), quy tắc Hund."
-        ],
-        formulas: [
-          { name: "Số khối & Tổng số hạt", expr: `<span class="math"><i>A</i> = <i>Z</i> + <i>N</i> ; Tổng hạt = 2<i>Z</i> + <i>N</i></span>`, note: "Z: số proton, N: số neutron" },
-          { name: "Nguyên tử khối trung bình", expr: `<span class="math"><span class="overbar"><i>A</i></span> = ${frac("<i>A</i><sub>1</sub>&middot;<i>x</i><sub>1</sub> + <i>A</i><sub>2</sub>&middot;<i>x</i><sub>2</sub> + ...", "100")}</span>`, note: "xᵢ là % số nguyên tử của đồng vị i" },
-          { name: "Số electron tối đa lớp thứ n", expr: `<span class="math">2<i>n</i><sup>2</sup> (với <i>n</i> &le; 4)</span>`, note: "Lớp K(2), L(8), M(18), N(32)" }
-        ],
-        links: [2, 3]
-      },
-      {
-        id: 2, short: "Bảng tuần hoàn", title: "Chương 2: Bảng tuần hoàn các nguyên tố hoá học", color: "var(--c2)", pos: { x: 370, y: 75 },
-        summary: "Sắp xếp các nguyên tố theo chiều tăng dần điện tích hạt nhân; quy luật biến đổi tuần hoàn tính chất nguyên tử và hợp chất.",
-        lessons: {
-          kntt: ["Bài 5: Cấu tạo của bảng tuần hoàn", "Bài 6: Xu hướng biến đổi một số tính chất của nguyên tử", "Bài 7: Xu hướng biến đổi thành phần và tính chất của hợp chất", "Bài 8: Định luật tuần hoàn. Ý nghĩa của bảng tuần hoàn"],
-          ctst: ["Bài 6: Cấu tạo bảng tuần hoàn các nguyên tố hoá học", "Bài 7: Xu hướng biến đổi tính chất nguyên tử", "Bài 8: Định luật tuần hoàn. Ý nghĩa của bảng tuần hoàn"],
-          cd: ["Bài 6: Cấu tạo bảng tuần hoàn các nguyên tố hoá học", "Bài 7: Xu hướng biến đổi tính chất nguyên tử", "Bài 8: Định luật tuần hoàn và ý nghĩa của bảng tuần hoàn"]
-        },
-        concepts: [
-          "Số thứ tự ô nguyên tố = <i>Z</i>; Số thứ tự chu kì = số lớp electron.",
-          "Số thứ tự nhóm A = số electron hoá trị (lớp ngoài cùng).",
-          "Trong 1 chu kì (trái &rarr; phải): bán kính giảm, độ âm điện tăng, tính kim loại giảm, tính phi kim tăng.",
-          "Trong 1 nhóm A (trên &rarr; dưới): bán kính tăng, độ âm điện giảm, tính kim loại tăng, tính phi kim giảm.",
-          `Oxide cao nhất: <span class="chem">R<sub>2</sub>O<sub><i>n</i></sub></span> (<i>n</i> là STT nhóm A); hợp chất khí với H: <span class="chem">RH<sub>8&minus;<i>n</i></sub></span> (nhóm IVA &ndash; VIIA).`
-        ],
-        formulas: [
-          { name: "Hoá trị cao nhất với oxygen", expr: `<span class="math"><i>n</i> = STT nhóm A</span>`, note: "Áp dụng cho nguyên tố nhóm A (trừ F)" },
-          { name: "Hoá trị với hydrogen (phi kim)", expr: `<span class="math">8 &minus; <i>n</i></span>`, note: "Nhóm IVA đến VIIA; tổng hai hoá trị = 8" }
-        ],
-        links: [1, 3, 7]
-      },
-      {
-        id: 3, short: "Liên kết hoá học", title: "Chương 3: Liên kết hoá học", color: "var(--c3)", pos: { x: 110, y: 210 },
-        summary: "Quy tắc octet, liên kết ion, liên kết cộng hoá trị (hiệu độ âm điện Δχ), liên kết hydrogen và tương tác van der Waals.",
-        lessons: {
-          kntt: ["Bài 10: Quy tắc octet", "Bài 11: Liên kết ion", "Bài 12: Liên kết cộng hoá trị", "Bài 13: Liên kết hydrogen và tương tác van der Waals"],
-          ctst: ["Bài 9: Quy tắc octet", "Bài 10: Liên kết ion", "Bài 11: Liên kết cộng hoá trị", "Bài 12: Liên kết hydrogen và tương tác van der Waals"],
-          cd: ["Bài 9: Quy tắc octet", "Bài 10: Liên kết ion", "Bài 11: Liên kết cộng hoá trị", "Bài 12: Liên kết hydrogen và tương tác van der Waals"]
-        },
-        concepts: [
-          "Quy tắc octet: nguyên tử có xu hướng đạt 8 electron lớp ngoài cùng (hoặc 2 electron như He).",
-          `Liên kết ion: lực hút tĩnh điện giữa cation và anion (thường <span class="math">&Delta;&chi; &ge; 1,7</span>).`,
-          `Liên kết cộng hoá trị: không cực (<span class="math">0 &le; &Delta;&chi; &lt; 0,4</span>); có cực (<span class="math">0,4 &le; &Delta;&chi; &lt; 1,7</span>).`,
-          "Liên kết cho – nhận: cặp electron dùng chung chỉ do một nguyên tử đóng góp.",
-          "Liên kết &sigma; (xen phủ trục) bền hơn liên kết &pi; (xen phủ bên).",
-          "Liên kết hydrogen &amp; tương tác van der Waals làm tăng nhiệt độ nóng chảy, nhiệt độ sôi."
-        ],
-        formulas: [
-          { name: "Hiệu độ âm điện", expr: `<span class="math">&Delta;&chi; = |&chi;<sub>A</sub> &minus; &chi;<sub>B</sub>|</span>`, note: "< 0,4: CHT không cực; 0,4 đến < 1,7: CHT có cực; ≥ 1,7: Ion" }
-        ],
-        links: [1, 2, 4, 5]
-      },
-      {
-        id: 4, short: "Oxi hoá – khử", title: "Chương 4: Phản ứng oxi hoá – khử", color: "var(--c4)", pos: { x: 355, y: 210 },
-        summary: "Xác định số oxi hoá (dấu viết trước số, đặt trên đầu kí hiệu nguyên tố) và cân bằng bằng phương pháp thăng bằng electron.",
-        lessons: {
-          kntt: ["Bài 15: Phản ứng oxi hoá – khử"],
-          ctst: ["Bài 13: Phản ứng oxi hoá – khử"],
-          cd: ["Bài 13: Phản ứng oxi hoá – khử"]
-        },
-        concepts: [
-          "Chất khử: nhường electron, số oxi hoá tăng (xảy ra quá trình oxi hoá).",
-          "Chất oxi hoá: nhận electron, số oxi hoá giảm (xảy ra quá trình khử).",
-          "Mẹo nhớ: <strong>Khử cho – O nhận</strong>; <strong>Tăng khử – Giảm o</strong>.",
-          `Quy ước viết: số oxi hoá đặt dấu trước số (vd: <span class="chem">${ox("+3", "Al")}</span>, <span class="chem">${ox("+5", "N")}</span>), điện tích ion đặt số trước dấu (vd: <span class="chem">Fe<sup>3+</sup></span>, <span class="chem">SO<sub>4</sub><sup>2&minus;</sup></span>).`
-        ],
-        formulas: [
-          { name: "Nguyên tắc thăng bằng electron", expr: `<span class="math">&Sigma; <i>n</i><sub>e (nhường)</sub> = &Sigma; <i>n</i><sub>e (nhận)</sub></span>`, note: "Tổng số electron chất khử nhường bằng tổng số electron chất oxi hoá nhận" }
-        ],
-        links: [3, 7]
-      },
-      {
-        id: 5, short: "Năng lượng hoá học", title: "Chương 5: Năng lượng hoá học", color: "var(--c5)", pos: { x: 225, y: 345 },
-        summary: "Phân biệt phản ứng toả nhiệt, thu nhiệt và cách tính biến thiên enthalpy chuẩn (ΔᵣH°₂₉₈).",
-        lessons: {
-          kntt: ["Bài 17: Biến thiên enthalpy trong các phản ứng hoá học", "Bài 18: Ôn tập chương 5"],
-          ctst: ["Bài 14: Phản ứng hoá học và enthalpy", "Bài 15: Ý nghĩa và cách tính biến thiên enthalpy"],
-          cd: ["Bài 14: Tính biến thiên enthalpy của phản ứng hoá học"]
-        },
-        concepts: [
-          `Phản ứng toả nhiệt: giải phóng nhiệt ra môi trường, <span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> &lt; 0</span>.`,
-          `Phản ứng thu nhiệt: hấp thụ nhiệt từ môi trường, <span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> &gt; 0</span>.`,
-          `Enthalpy tạo thành chuẩn (<span class="math">&Delta;<sub>f</sub><i>H</i>&deg;<sub>298</sub></span>) của đơn chất bền nhất bằng 0 kJ/mol.`,
-          `Tính theo năng lượng liên kết (<span class="math"><i>E</i><sub>b</sub></span>): áp dụng khi các chất đều ở thể khí.`
-        ],
-        formulas: [
-          { name: "Theo enthalpy tạo thành chuẩn", expr: `<span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> = &Sigma; &Delta;<sub>f</sub><i>H</i>&deg;<sub>298</sub>(sp) &minus; &Sigma; &Delta;<sub>f</sub><i>H</i>&deg;<sub>298</sub>(cđ)</span>`, note: "sp: sản phẩm, cđ: chất đầu (nhớ nhân hệ số tỉ lượng)" },
-          { name: "Theo năng lượng liên kết", expr: `<span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> = &Sigma; <i>E</i><sub>b</sub>(cđ) &minus; &Sigma; <i>E</i><sub>b</sub>(sp)</span>`, note: "Chỉ áp dụng cho phản ứng có các chất ở thể khí" }
-        ],
-        links: [3, 6]
-      },
-      {
-        id: 6, short: "Tốc độ phản ứng", title: "Chương 6: Tốc độ phản ứng hoá học", color: "var(--c6)", pos: { x: 465, y: 345 },
-        summary: "Tốc độ trung bình, tốc độ tức thời (định luật tác dụng khối lượng), 5 yếu tố ảnh hưởng và hệ số nhiệt độ Van 't Hoff.",
-        lessons: {
-          kntt: ["Bài 19: Tốc độ phản ứng", "Bài 20: Ôn tập chương 6"],
-          ctst: ["Bài 16: Tốc độ phản ứng hoá học"],
-          cd: ["Bài 15: Phương trình tốc độ phản ứng và hằng số tốc độ", "Bài 16: Các yếu tố ảnh hưởng đến tốc độ phản ứng"]
-        },
-        concepts: [
-          "5 yếu tố ảnh hưởng: Nồng độ, Nhiệt độ, Áp suất (chất khí), Diện tích bề mặt (chất rắn), Chất xúc tác.",
-          `Chất xúc tác làm giảm năng lượng hoạt hoá (<span class="math"><i>E</i><sub>a</sub></span>) và không bị tiêu hao sau phản ứng.`,
-          "Định luật tác dụng khối lượng chỉ áp dụng cho phản ứng đơn giản."
-        ],
-        formulas: [
-          { name: "Tốc độ trung bình", expr: `<span class="math"><span class="overbar"><i>v</i></span> = &minus;${frac("1", "<i>a</i>")}${frac("&Delta;<i>C</i><sub>A</sub>", "&Delta;<i>t</i>")} = ${frac("1", "<i>c</i>")}${frac("&Delta;<i>C</i><sub>C</sub>", "&Delta;<i>t</i>")}</span>`, note: "Cho phản ứng aA + bB → cC + dD" },
-          { name: "Định luật tác dụng khối lượng", expr: `<span class="math"><i>v</i> = <i>k</i> &middot; <i>C</i><sub>A</sub><sup><i>a</i></sup> &middot; <i>C</i><sub>B</sub><sup><i>b</i></sup></span>`, note: "k: hằng số tốc độ phản ứng" },
-          { name: "Hệ số nhiệt độ Van 't Hoff", expr: `<span class="math">${frac("<i>v</i><sub>2</sub>", "<i>v</i><sub>1</sub>")} = &gamma;<sup>${frac("<i>T</i><sub>2</sub> &minus; <i>T</i><sub>1</sub>", "10")}</sup></span>`, note: "γ thường có giá trị từ 2 đến 4" }
-        ],
-        links: [5, 7]
-      },
-      {
-        id: 7, short: "Nhóm VIIA (Halogen)", title: "Chương 7: Nguyên tố nhóm VIIA (Halogen)", color: "var(--c1)", pos: { x: 585, y: 210 },
-        summary: "Vận dụng kiến thức cấu tạo, liên kết, oxi hoá – khử vào nhóm halogen: Fluorine (F), Chlorine (Cl), Bromine (Br), Iodine (I).",
-        lessons: {
-          kntt: ["Bài 21: Nhóm halogen", "Bài 22: Hydrogen halide. Muối halide"],
-          ctst: ["Bài 17: Tính chất vật lí và hoá học các đơn chất nhóm VIIA", "Bài 18: Hydrogen halide và một số phản ứng của ion halide"],
-          cd: ["Bài 17: Đơn chất halogen", "Bài 18: Hydrogen halide và hydrohalic acid"]
-        },
-        concepts: [
-          `Cấu hình electron lớp ngoài cùng: <span class="chem"><i>ns</i><sup>2</sup><i>np</i><sup>5</sup></span> &rarr; tính oxi hoá mạnh.`,
-          `Tính oxi hoá giảm dần: <span class="chem">F<sub>2</sub> &gt; Cl<sub>2</sub> &gt; Br<sub>2</sub> &gt; I<sub>2</sub></span> (màu đậm dần, nhiệt độ sôi tăng dần).`,
-          `Trạng thái ở điều kiện thường: <span class="chem">F<sub>2</sub></span> (khí vàng nhạt), <span class="chem">Cl<sub>2</sub></span> (khí vàng lục), <span class="chem">Br<sub>2</sub></span> (lỏng nâu đỏ), <span class="chem">I<sub>2</sub></span> (rắn tím đen).`,
-          `Tính acid tăng dần: <span class="chem">HF &lt; HCl &lt; HBr &lt; HI</span> (HF là acid yếu).`,
-          `Tính khử của ion halide tăng dần: <span class="chem">F<sup>&minus;</sup> &lt; Cl<sup>&minus;</sup> &lt; Br<sup>&minus;</sup> &lt; I<sup>&minus;</sup></span>.`
-        ],
-        formulas: [
-          { name: "Nhận biết ion halide (bằng AgNO₃)", expr: `<span class="chem">Ag<sup>+</sup> + X<sup>&minus;</sup> &rarr; AgX&darr;</span>`, note: "AgF tan; AgCl trắng; AgBr vàng nhạt; AgI vàng đậm" }
-        ],
-        links: [2, 4, 6]
-      }
-    ];
+  <nav class="tabs" aria-label="Điều hướng chính">
+    <button type="button" class="tab active" data-tab="home">🏠 Tổng quan</button>
+    <button type="button" class="tab" data-tab="lessons">📖 Bài học</button>
+    <button type="button" class="tab" data-tab="quiz">🎯 Thử thách</button>
+    <button type="button" class="tab" data-tab="riddle">🧩 Đố vui</button>
+    <button type="button" class="tab" data-tab="lab">🧪 Phòng thí nghiệm</button>
+  </nav>
 
-    const REACTIONS = [
-      {
-        cat: "redox", ch: 4, title: "Phản ứng nhiệt nhôm (Khử oxide sắt)",
-        eq: `<span class="chem">2${ox("0", "Al")} + ${ox("+3", "Fe")}<sub>2</sub>O<sub>3</sub> ${arrow("t&deg;")} ${ox("+3", "Al")}<sub>2</sub>O<sub>3</sub> + 2${ox("0", "Fe")}</span>`,
-        cond: "Nhiệt độ cao (t°)",
-        phenom: "Phản ứng toả nhiệt rất mạnh, hỗn hợp nóng chảy sáng chói, tạo sắt nóng chảy.",
-        detail: `Chất khử: <span class="chem">${ox("0", "Al")} &rarr; ${ox("+3", "Al")} + 3e</span>; Chất oxi hoá: <span class="chem">${ox("+3", "Fe")} + 3e &rarr; ${ox("0", "Fe")}</span>. Ứng dụng hàn đường ray.`
-      },
-      {
-        cat: "redox", ch: 4, title: "Đồng tác dụng với HNO₃ đặc",
-        eq: `<span class="chem">${ox("0", "Cu")} + 4H${ox("+5", "N")}O<sub>3</sub>(đặc) ${arrow()} ${ox("+2", "Cu")}(NO<sub>3</sub>)<sub>2</sub> + 2${ox("+4", "N")}O<sub>2</sub>&uarr; + 2H<sub>2</sub>O</span>`,
-        cond: "Điều kiện thường",
-        phenom: "Kim loại Cu tan dần, dung dịch chuyển màu xanh lam, có khí màu nâu đỏ (NO₂) bay ra.",
-        detail: `Chất khử: <span class="chem">${ox("0", "Cu")} &rarr; ${ox("+2", "Cu")} + 2e</span>; Chất oxi hoá: <span class="chem">${ox("+5", "N")} + 1e &rarr; ${ox("+4", "N")}</span>.`
-      },
-      {
-        cat: "redox", ch: 4, title: "Điều chế khí Chlorine trong phòng thí nghiệm",
-        eq: `<span class="chem">${ox("+4", "Mn")}O<sub>2</sub> + 4H${ox("&minus;1", "Cl")}(đặc) ${arrow("t&deg;")} ${ox("+2", "Mn")}Cl<sub>2</sub> + ${ox("0", "Cl")}<sub>2</sub>&uarr; + 2H<sub>2</sub>O</span>`,
-        cond: "Đun nóng (t°)",
-        phenom: "Chất rắn đen MnO₂ tan dần, thoát ra khí Cl₂ màu vàng lục, mùi hắc.",
-        detail: `Chất oxi hoá: <span class="chem">${ox("+4", "Mn")} + 2e &rarr; ${ox("+2", "Mn")}</span>; Chất khử: <span class="chem">2${ox("&minus;1", "Cl")} &rarr; ${ox("0", "Cl")}<sub>2</sub> + 2e</span>.`
-      },
-      {
-        cat: "energy", ch: 5, title: "Đốt cháy khí Methane (Toả nhiệt)",
-        eq: `<span class="chem">CH<sub>4</sub>(<i>g</i>) + 2O<sub>2</sub>(<i>g</i>) ${arrow("t&deg;")} CO<sub>2</sub>(<i>g</i>) + 2H<sub>2</sub>O(<i>l</i>)</span>`,
-        cond: "Châm lửa / t°",
-        phenom: "Cháy với ngọn lửa xanh nhạt, giải phóng nhiệt lượng lớn.",
-        detail: `<span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> = &minus;890,3 kJ &lt; 0</span> &rarr; Phản ứng toả nhiệt mạnh, dùng làm nhiên liệu.`
-      },
-      {
-        cat: "energy", ch: 5, title: "Nhiệt phân đá vôi (Thu nhiệt)",
-        eq: `<span class="chem">CaCO<sub>3</sub>(<i>s</i>) ${arrow("~900&deg;C")} CaO(<i>s</i>) + CO<sub>2</sub>(<i>g</i>)</span>`,
-        cond: "Nung nóng (~900°C)",
-        phenom: "Đá vôi bị phân huỷ tạo vôi sống (CaO) và khí CO₂.",
-        detail: `<span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> = +178,4 kJ &gt; 0</span> &rarr; Phản ứng thu nhiệt, phải cung cấp nhiệt liên tục.`
-      },
-      {
-        cat: "halogen", ch: 7, title: "Chlorine tác dụng với Sắt",
-        eq: `<span class="chem">2Fe + 3Cl<sub>2</sub> ${arrow("t&deg;")} 2FeCl<sub>3</sub></span>`,
-        cond: "Đun nóng (t°)",
-        phenom: "Dây sắt cháy sáng trong bình khí Cl₂ tạo khói màu nâu đỏ (FeCl₃).",
-        detail: `Cl₂ có tính oxi hoá mạnh, đưa Fe lên số oxi hoá <span class="chem">+3</span> (khác với HCl chỉ đưa Fe lên <span class="chem">+2</span>).`
-      },
-      {
-        cat: "halogen", ch: 7, title: "Halogen tác dụng với Hydrogen",
-        eq: `<span class="chem">H<sub>2</sub> + Cl<sub>2</sub> ${arrow("ánh sáng")} 2HCl</span>`,
-        cond: "Ánh sáng (hν) hoặc t°",
-        phenom: "Phản ứng xảy ra nhanh (có thể nổ khi chiếu sáng mạnh), khí vàng lục nhạt dần.",
-        detail: `Mức độ phản ứng giảm dần: <span class="chem">F<sub>2</sub></span> (nổ trong tối) &rarr; <span class="chem">Cl<sub>2</sub></span> (ánh sáng) &rarr; <span class="chem">Br<sub>2</sub></span> (t°) &rarr; <span class="chem">I<sub>2</sub></span> (thuận nghịch).`
-      },
-      {
-        cat: "halogen", ch: 7, title: "Điều chế nước Javel (Chất tẩy rửa)",
-        eq: `<span class="chem">${ox("0", "Cl")}<sub>2</sub> + 2NaOH ${arrow()} Na${ox("&minus;1", "Cl")} + Na${ox("+1", "Cl")}O + H<sub>2</sub>O</span>`,
-        cond: "Nhiệt độ thường",
-        phenom: "Khí Cl₂ màu vàng lục bị hấp thụ hoàn toàn tạo dung dịch không màu (nước Javel).",
-        detail: `Phản ứng tự oxi hoá – khử của Cl₂ (từ <span class="chem">0</span> lên <span class="chem">+1</span> trong NaClO và xuống <span class="chem">&minus;1</span> trong NaCl).`
-      },
-      {
-        cat: "halogen", ch: 7, title: "Halogen mạnh đẩy Halogen yếu khỏi muối",
-        eq: `<span class="chem">Cl<sub>2</sub> + 2NaBr ${arrow()} 2NaCl + Br<sub>2</sub></span>`,
-        cond: "Điều kiện thường (dung dịch)",
-        phenom: "Dung dịch không màu chuyển sang màu vàng nâu (hoặc cam) do sinh ra Br₂.",
-        detail: `Chứng minh tính oxi hoá: <span class="chem">Cl<sub>2</sub> &gt; Br<sub>2</sub></span>. Tương tự: <span class="chem">Br<sub>2</sub> + 2NaI &rarr; 2NaBr + I<sub>2</sub></span>.`
-      },
-      {
-        cat: "halogen", ch: 7, title: "Tính khử của ion I⁻ với H₂SO₄ đặc",
-        eq: `<span class="chem">8Na${ox("&minus;1", "I")} + 5H<sub>2</sub>${ox("+6", "S")}O<sub>4</sub>(đặc) ${arrow("t&deg;")} 4Na<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>${ox("&minus;2", "S")}&uarr; + 4${ox("0", "I")}<sub>2</sub> + 4H<sub>2</sub>O</span>`,
-        cond: "Đun nóng nhẹ",
-        phenom: "Có khí mùi trứng thối (H₂S) thoát ra và chất rắn/hơi màu tím đen (I₂).",
-        detail: `I⁻ có tính khử mạnh nhất nên khử <span class="chem">${ox("+6", "S")}</span> xuống <span class="chem">${ox("&minus;2", "S")}</span> (Br⁻ chỉ khử xuống SO₂; Cl⁻ và F⁻ không khử được).`
-      },
-      {
-        cat: "test", ch: 7, title: "Nhận biết ion Chloride (Cl⁻)",
-        eq: `<span class="chem">AgNO<sub>3</sub> + NaCl ${arrow()} AgCl&darr; + NaNO<sub>3</sub></span>`,
-        cond: "Điều kiện thường",
-        phenom: "Xuất hiện kết tủa màu trắng (AgCl), hoá đen ngoài ánh sáng.",
-        detail: `Ion <span class="chem">Ag<sup>+</sup></span> kết hợp <span class="chem">Cl<sup>&minus;</sup></span> tạo kết tủa trắng không tan trong HNO₃.`
-      },
-      {
-        cat: "test", ch: 7, title: "Nhận biết ion Bromide (Br⁻) & Iodide (I⁻)",
-        eq: `<span class="chem">Ag<sup>+</sup> + Br<sup>&minus;</sup> ${arrow()} AgBr&darr; (vàng nhạt) &nbsp;|&nbsp; Ag<sup>+</sup> + I<sup>&minus;</sup> ${arrow()} AgI&darr; (vàng đậm)</span>`,
-        cond: "Điều kiện thường",
-        phenom: "AgBr kết tủa vàng nhạt; AgI kết tủa vàng đậm; riêng AgF tan.",
-        detail: `Dùng dung dịch AgNO₃ làm thuốc thử duy nhất phân biệt cả 4 ion <span class="chem">F<sup>&minus;</sup>, Cl<sup>&minus;</sup>, Br<sup>&minus;</sup>, I<sup>&minus;</sup></span>.`
-      }
-    ];
+  <section id="home" class="section active">
+    <div class="section-head">
+      <div><div class="eyebrow">Your learning map</div><h2>Bản đồ hành trình</h2></div>
+      <span class="small" id="storageStatus">Tiến độ được lưu trên thiết bị này</span>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="icon">⚛️</div>
+        <div class="tag">Chặng 01</div>
+        <h3>Cấu tạo nguyên tử</h3>
+        <p>Hạt cơ bản, số hiệu nguyên tử, đồng vị và cấu hình electron.</p>
+        <button type="button" class="secondary full" data-open-lesson="0">Vào bài học →</button>
+      </article>
+      <article class="card">
+        <div class="icon">🧭</div>
+        <div class="tag">Chặng 02</div>
+        <h3>Bảng tuần hoàn</h3>
+        <p>Chu kỳ, nhóm và quy luật biến đổi tính chất.</p>
+        <button type="button" class="secondary full" data-open-lesson="1">Vào bài học →</button>
+      </article>
+      <article class="card">
+        <div class="icon">🔗</div>
+        <div class="tag">Chặng 03</div>
+        <h3>Liên kết hóa học</h3>
+        <p>Quy tắc octet, liên kết ion và cộng hóa trị.</p>
+        <button type="button" class="secondary full" data-open-lesson="2">Vào bài học →</button>
+      </article>
+      <article class="card">
+        <div class="icon">⚡</div>
+        <div class="tag">Chặng 04</div>
+        <h3>Oxi hóa – khử</h3>
+        <p>Số oxi hóa, chất oxi hóa và chất khử.</p>
+        <button type="button" class="secondary full" data-open-lesson="3">Vào bài học →</button>
+      </article>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <h3>📈 Tiến độ chinh phục</h3>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="small" id="progressText">0/4 bài học đã đánh dấu hoàn thành.</div>
+    </div>
+  </section>
 
-    const QUIZ = [
-      {
-        q: `Trong nguyên tử trung hoà về điện, số hiệu nguyên tử <i>Z</i> luôn bằng đại lượng nào?`,
-        options: ["Số neutron", "Số khối A", "Số proton và số electron", "Tổng số p + n"],
-        answer: 2,
-        explain: "Nguyên tử trung hoà điện nên số proton (mang điện +) bằng số electron (mang điện −) và bằng Z."
-      },
-      {
-        q: `Cấu hình electron của nguyên tử Na (<i>Z</i> = 11) là:`,
-        options: [
-          `<span class="chem">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup></span>`,
-          `<span class="chem">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3p<sup>1</sup></span>`,
-          `<span class="chem">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>5</sup> 3s<sup>2</sup></span>`,
-          `<span class="chem">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 4s<sup>1</sup></span>`
-        ],
-        answer: 0,
-        explain: `11 electron phân bố theo thứ tự mức năng lượng: <span class="chem">1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>1</sup></span>.`
-      },
-      {
-        q: "Trong một chu kì, theo chiều tăng dần của điện tích hạt nhân, bán kính nguyên tử thường:",
-        options: ["Tăng dần", "Giảm dần", "Không đổi", "Tăng rồi giảm"],
-        answer: 1,
-        explain: "Cùng số lớp electron nhưng điện tích hạt nhân tăng nên lực hút với electron lớp ngoài mạnh hơn → bán kính giảm."
-      },
-      {
-        q: `Theo thang độ âm điện Pauling, nếu hiệu độ âm điện <span class="math">&Delta;&chi; &ge; 1,7</span> thì liên kết thường là:`,
-        options: ["Liên kết cộng hoá trị không cực", "Liên kết cộng hoá trị có cực", "Liên kết ion", "Liên kết hydrogen"],
-        answer: 2,
-        explain: `<span class="math">&Delta;&chi; &ge; 1,7</span> đặc trưng cho liên kết ion; <span class="math">0,4 &le; &Delta;&chi; &lt; 1,7</span> là cộng hoá trị có cực; <span class="math">&lt; 0,4</span> là không cực.`
-      },
-      {
-        q: "Trong phản ứng oxi hoá – khử, chất khử là chất:",
-        options: ["Nhận electron, số oxi hoá giảm", "Nhường electron, số oxi hoá tăng", "Nhận electron, số oxi hoá tăng", "Không thay đổi số oxi hoá"],
-        answer: 1,
-        explain: "Mẹo nhớ: 'Khử cho – O nhận'. Chất khử nhường electron nên số oxi hoá của nó tăng lên."
-      },
-      {
-        q: `Phản ứng toả nhiệt có biến thiên enthalpy chuẩn (<span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub></span>):`,
-        options: [`<span class="math">&gt; 0</span>`, `<span class="math">&lt; 0</span>`, `<span class="math">= 0</span>`, `<span class="math">Luôn &gt; 100 kJ</span>`],
-        answer: 1,
-        explain: `Phản ứng toả nhiệt giải phóng năng lượng ra môi trường nên <span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub> &lt; 0</span>.`
-      },
-      {
-        q: `Công thức tính <span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub></span> theo năng lượng liên kết <span class="math"><i>E</i><sub>b</sub></span> (các chất khí) là:`,
-        options: [
-          `<span class="math">&Sigma; <i>E</i><sub>b</sub>(sp) &minus; &Sigma; <i>E</i><sub>b</sub>(cđ)</span>`,
-          `<span class="math">&Sigma; <i>E</i><sub>b</sub>(cđ) &minus; &Sigma; <i>E</i><sub>b</sub>(sp)</span>`,
-          `<span class="math">&Sigma; <i>E</i><sub>b</sub>(cđ) + &Sigma; <i>E</i><sub>b</sub>(sp)</span>`,
-          `<span class="math"><i>E</i><sub>b</sub>(cđ) / <i>E</i><sub>b</sub>(sp)</span>`
-        ],
-        answer: 1,
-        explain: "Cần cung cấp năng lượng để phá vỡ liên kết chất đầu (Σ E_b(cđ)) và giải phóng năng lượng khi tạo liên kết sản phẩm (−Σ E_b(sp))."
-      },
-      {
-        q: "Vai trò của chất xúc tác trong phản ứng hoá học là:",
-        options: [
-          `Làm tăng <span class="math">&Delta;<sub>r</sub><i>H</i>&deg;<sub>298</sub></span>`,
-          "Làm tăng tốc độ phản ứng bằng cách giảm năng lượng hoạt hoá",
-          "Bị tiêu hao hoàn toàn sau phản ứng",
-          "Làm giảm nồng độ chất đầu"
-        ],
-        answer: 1,
-        explain: "Chất xúc tác mở ra con đường phản ứng có năng lượng hoạt hoá thấp hơn và được hoàn trả sau phản ứng."
-      },
-      {
-        q: "Theo thứ tự F, Cl, Br, I, tính oxi hoá của các đơn chất halogen biến đổi như thế nào?",
-        options: ["Tăng dần", "Giảm dần", "Không đổi", "Giảm rồi tăng"],
-        answer: 1,
-        explain: "Từ F đến I, bán kính nguyên tử tăng, khả năng hút electron giảm nên tính oxi hoá giảm dần."
-      },
-      {
-        q: `Thuốc thử nào dùng để phân biệt các ion halide <span class="chem">Cl<sup>&minus;</sup>, Br<sup>&minus;</sup>, I<sup>&minus;</sup></span> trong dung dịch?`,
-        options: [`<span class="chem">NaOH</span>`, `<span class="chem">HCl</span>`, `<span class="chem">AgNO<sub>3</sub></span>`, `<span class="chem">BaCl<sub>2</sub></span>`],
-        answer: 2,
-        explain: `<span class="chem">AgNO<sub>3</sub></span> tạo kết tủa <span class="chem">AgCl</span> (trắng), <span class="chem">AgBr</span> (vàng nhạt), <span class="chem">AgI</span> (vàng đậm); riêng <span class="chem">AgF</span> tan.`
-      }
-    ];
+  <section id="lessons" class="section">
+    <div class="section-head">
+      <div><div class="eyebrow">Learn the why</div><h2>Thư viện bài học</h2></div>
+      <span class="small">Đọc hiểu rồi đánh dấu hoàn thành</span>
+    </div>
+    <div class="lesson-layout">
+      <div class="lesson-list" id="lessonList"></div>
+      <article class="card lesson-content" id="lessonContent"></article>
+    </div>
+  </section>
 
-    const STORAGE_KEY = "hoa10_offline_v1";
-    function loadMastered() {
-      try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); }
-      catch (e) { return new Set(); }
+  <section id="quiz" class="section">
+    <div class="section-head">
+      <div><div class="eyebrow">Challenge mode</div><h2>Thử thách kiến thức</h2></div>
+      <span class="small" id="poolStats">Kho đề đang tải...</span>
+    </div>
+
+    <div class="quiz-controls">
+      <select id="topicFilter" aria-label="Chọn chủ đề">
+        <option value="all">Tất cả chủ đề</option>
+        <option value="atom">⚛️ Cấu tạo nguyên tử</option>
+        <option value="table">🧭 Bảng tuần hoàn</option>
+        <option value="bond">🔗 Liên kết hóa học</option>
+        <option value="redox">⚡ Oxi hóa – khử &amp; Mol</option>
+      </select>
+      <select id="batchSize" aria-label="Số câu mỗi lượt">
+        <option value="5">5 câu / lượt</option>
+        <option value="10" selected>10 câu / lượt</option>
+        <option value="20">20 câu / lượt</option>
+      </select>
+      <button type="button" class="secondary" id="newDeckBtn">↻ Đề mới không lặp</button>
+    </div>
+
+    <div class="card" style="max-width:760px">
+      <div class="quiz-meta">
+        <span id="quizCount">Câu 1/10</span>
+        <span class="topic-badge" id="quizTopic">Chủ đề</span>
+      </div>
+      <div class="progress"><div id="quizBar"></div></div>
+      <div class="question" id="quizQuestion"></div>
+      <div class="answers" id="quizAnswers"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <div class="small" id="cycleNotice" style="margin-top:8px;color:var(--gold)"></div>
+      <div class="btn-row">
+        <button type="button" class="secondary" id="restartQuizBtn">↻ Làm lại</button>
+        <button type="button" class="primary" id="nextQuiz" disabled>Câu tiếp →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="riddle" class="section">
+    <div class="section-head">
+      <div><div class="eyebrow">Think outside the box</div><h2>Góc đố vui &amp; đố mẹo</h2></div>
+      <span class="small">Đọc kỹ câu chữ, đừng vội bấm đáp án</span>
+    </div>
+    <div class="card riddle-box">
+      <div class="icon">🧩</div>
+      <div class="tag" id="riddleType">Câu đố 1</div>
+      <div class="question" id="riddleQuestion"></div>
+      <div id="riddleOptions" class="answers"></div>
+      <div class="feedback" id="riddleFeedback"></div>
+      <button type="button" class="secondary" style="margin-top:15px" id="nextRiddleBtn">Câu đố khác ↗</button>
+    </div>
+  </section>
+
+  <section id="lab" class="section">
+    <div class="section-head">
+      <div><div class="eyebrow">Mini chemistry lab</div><h2>Phòng thí nghiệm tư duy</h2></div>
+      <span class="small">Thử dự đoán trước khi xem kết quả</span>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="icon">🧮</div>
+        <h3>Máy tính số hạt</h3>
+        <p>Nhập số hiệu nguyên tử Z và số khối A để xác định số proton, electron, neutron của nguyên tử trung hòa.</p>
+        <label for="z">Số hiệu nguyên tử Z</label>
+        <input id="z" type="number" min="1" max="118" value="11">
+        <label for="a">Số khối A</label>
+        <input id="a" type="number" min="1" value="23">
+        <button type="button" class="primary" id="calcAtomBtn">Tính kết quả</button>
+        <div id="atomResult" class="note" aria-live="polite">Ví dụ: Z = 11, A = 23.</div>
+      </article>
+      <article class="card">
+        <div class="icon">⚖️</div>
+        <h3>Cân bằng phương trình</h3>
+        <p>Thử kiểm tra phản ứng quen thuộc. Đây là phương trình đã cân bằng, hãy quan sát tỉ lệ hệ số.</p>
+        <div class="formula">N₂O₅ + 2NaOH → 2NaNO₃ + H₂O</div>
+        <p><b>Đố nhanh:</b> 0,4 mol N₂O₅ cần bao nhiêu mol NaOH?</p>
+        <button type="button" class="secondary full" id="goQuizBtn">Sang thử thách →</button>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>HÓA 10 QUEST • Phiên bản học tập cá nhân • Bộ câu hỏi sinh tự động không lặp lại theo chương trình Hóa 10.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const lessons = [
+    {
+      title: "Cấu tạo nguyên tử",
+      icon: "⚛️",
+      body: `<div class="tag">Nền tảng</div><h2>Cấu tạo nguyên tử</h2><p>Nguyên tử gồm hạt nhân (proton, neutron) và lớp vỏ electron.</p><div class="formula">Z = p = e (nguyên tử trung hòa)<br>A = p + n ⇒ n = A − Z</div><ul><li>Proton mang điện tích +1.</li><li>Neutron không mang điện.</li><li>Electron mang điện tích −1.</li></ul><div class="note"><b>Ví dụ:</b> Nguyên tử Na có Z = 11, A = 23. Vậy p = 11, e = 11, n = 12.</div><p><b>Cách suy luận:</b> Z cho biết số proton. Nguyên tử trung hòa có số electron bằng số proton. Lấy A trừ Z để tìm neutron.</p>`
+    },
+    {
+      title: "Bảng tuần hoàn",
+      icon: "🧭",
+      body: `<div class="tag">Quy luật tuần hoàn</div><h2>Bảng tuần hoàn</h2><p>Các nguyên tố được sắp xếp theo chiều tăng dần của điện tích hạt nhân nguyên tử.</p><ul><li><b>Chu kỳ:</b> các nguyên tố có cùng số lớp electron.</li><li><b>Nhóm:</b> các nguyên tố có cấu hình electron lớp ngoài cùng tương tự (xét các nhóm nguyên tố chính ở mức cơ bản).</li><li>Vị trí nguyên tố có thể suy ra từ cấu hình electron.</li></ul><div class="formula">Số thứ tự ô nguyên tố = Z</div><div class="note"><b>Ví dụ:</b> Na có cấu hình 1s² 2s² 2p⁶ 3s¹. Na thuộc chu kỳ 3, nhóm 1 (IA).</div><p><b>Lỗi thường gặp:</b> nhầm số lớp electron với số electron lớp ngoài cùng.</p>`
+    },
+    {
+      title: "Liên kết hóa học",
+      icon: "🔗",
+      body: `<div class="tag">Bản chất liên kết</div><h2>Liên kết hóa học</h2><p>Liên kết hóa học là sự kết hợp giữa các nguyên tử tạo thành phân tử hoặc tinh thể bền hơn.</p><ul><li><b>Liên kết ion:</b> hình thành do lực hút tĩnh điện giữa các ion trái dấu.</li><li><b>Liên kết cộng hóa trị:</b> hình thành khi các nguyên tử dùng chung một hay nhiều cặp electron.</li><li><b>Quy tắc octet:</b> nhiều nguyên tử có xu hướng đạt cấu hình electron bền với 8 electron lớp ngoài cùng; có ngoại lệ.</li></ul><div class="formula">Na → Na⁺ + e<br>Cl + e → Cl⁻<br>Na⁺ + Cl⁻ → NaCl</div><div class="note">Đừng học thuộc “kim loại + phi kim luôn là ion” như một luật tuyệt đối. Hãy xét bản chất và độ chênh lệch độ âm điện theo kiến thức được học.</div>`
+    },
+    {
+      title: "Oxi hóa – khử",
+      icon: "⚡",
+      body: `<div class="tag">Theo dõi electron</div><h2>Phản ứng oxi hóa – khử</h2><p>Phản ứng oxi hóa – khử là phản ứng có sự thay đổi số oxi hóa của một số nguyên tố.</p><ul><li><b>Oxi hóa:</b> quá trình nhường electron, số oxi hóa tăng.</li><li><b>Khử:</b> quá trình nhận electron, số oxi hóa giảm.</li><li><b>Chất khử:</b> chất nhường electron.</li><li><b>Chất oxi hóa:</b> chất nhận electron.</li></ul><div class="formula">2Mg + O₂ → 2MgO</div><p>Mg: 0 → +2 (bị oxi hóa). O: 0 → −2 (bị khử).</p><div class="note">Mẹo nhớ: chất khử nhường electron và làm chất khác bị khử; chất oxi hóa nhận electron và làm chất khác bị oxi hóa.</div>`
     }
-    let mastered = loadMastered();
-    let selectedId = 1;
-    let expandedReactionIdx = 0;
-    let quizAnswers = {};
+  ];
 
-    function saveMastered() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...mastered])); } catch (e) {}
-      updateProgress();
+  const riddles = [
+    { q: "Một nguyên tử có 11 proton. Nếu nguyên tử trung hòa thì có bao nhiêu electron?", a: ["10", "11", "12", "Không xác định"], c: 1, e: "Trung hòa điện nghĩa là số proton bằng số electron." },
+    { q: "Có 3 nguyên tử cùng số proton nhưng khác số neutron. Chúng được gọi là gì?", a: ["Đồng vị", "Đồng phân", "Ion", "Phân tử"], c: 0, e: "Đồng vị là các nguyên tử cùng nguyên tố, cùng Z nhưng khác số neutron." },
+    { q: "Chất khử là chất nhận hay nhường electron?", a: ["Nhận electron", "Nhường electron", "Không liên quan electron"], c: 1, e: "Chất khử nhường electron và bản thân nó bị oxi hóa." },
+    { q: "Một phân tử O₂ có bao nhiêu nguyên tử oxygen?", a: ["1", "2", "8", "16"], c: 1, e: "Chỉ số 2 ở chân ký hiệu O cho biết có hai nguyên tử oxygen." },
+    { q: "Đố mẹo: Nếu tăng số proton của một nguyên tử lên 1, nhưng giữ nguyên các hạt khác, nguyên tố có còn như cũ không?", a: ["Vẫn là nguyên tố cũ", "Đã thành nguyên tố khác", "Chắc chắn thành ion âm"], c: 1, e: "Số proton quyết định số hiệu nguyên tử và danh tính nguyên tố." }
+  ];
+
+  // ---------- CHEMISTRY 10 VERIFIED DATA FOR PROCEDURAL QUESTION BANK ----------
+  const elements = [
+    { z: 1, sym: "H", name: "Hydrogen", a: 1, p: 1, g: "IA", gIdx: 1, outer: 1, cfg: "1s¹", kind: "phi kim", iso: [1, 2, 3], en: 2.20 },
+    { z: 2, sym: "He", name: "Helium", a: 4, p: 1, g: "VIIIA", gIdx: 8, outer: 2, cfg: "1s²", kind: "khí hiếm", iso: [3, 4], en: null },
+    { z: 3, sym: "Li", name: "Lithium", a: 7, p: 2, g: "IA", gIdx: 1, outer: 1, cfg: "1s² 2s¹", kind: "kim loại", iso: [6, 7], en: 0.98 },
+    { z: 4, sym: "Be", name: "Beryllium", a: 9, p: 2, g: "IIA", gIdx: 2, outer: 2, cfg: "1s² 2s²", kind: "kim loại", iso: [9], en: 1.57 },
+    { z: 5, sym: "B", name: "Boron", a: 11, p: 2, g: "IIIA", gIdx: 3, outer: 3, cfg: "1s² 2s² 2p¹", kind: "á kim", iso: [10, 11], en: 2.04 },
+    { z: 6, sym: "C", name: "Carbon", a: 12, p: 2, g: "IVA", gIdx: 4, outer: 4, cfg: "1s² 2s² 2p²", kind: "phi kim", iso: [12, 13, 14], en: 2.55 },
+    { z: 7, sym: "N", name: "Nitrogen", a: 14, p: 2, g: "VA", gIdx: 5, outer: 5, cfg: "1s² 2s² 2p³", kind: "phi kim", iso: [14, 15], en: 3.04 },
+    { z: 8, sym: "O", name: "Oxygen", a: 16, p: 2, g: "VIA", gIdx: 6, outer: 6, cfg: "1s² 2s² 2p⁴", kind: "phi kim", iso: [16, 17, 18], en: 3.44 },
+    { z: 9, sym: "F", name: "Fluorine", a: 19, p: 2, g: "VIIA", gIdx: 7, outer: 7, cfg: "1s² 2s² 2p⁵", kind: "phi kim", iso: [19], en: 3.98 },
+    { z: 10, sym: "Ne", name: "Neon", a: 20, p: 2, g: "VIIIA", gIdx: 8, outer: 8, cfg: "1s² 2s² 2p⁶", kind: "khí hiếm", iso: [20, 21, 22], en: null },
+    { z: 11, sym: "Na", name: "Sodium", a: 23, p: 3, g: "IA", gIdx: 1, outer: 1, cfg: "1s² 2s² 2p⁶ 3s¹", kind: "kim loại", iso: [23], en: 0.93 },
+    { z: 12, sym: "Mg", name: "Magnesium", a: 24, p: 3, g: "IIA", gIdx: 2, outer: 2, cfg: "1s² 2s² 2p⁶ 3s²", kind: "kim loại", iso: [24, 25, 26], en: 1.31 },
+    { z: 13, sym: "Al", name: "Aluminium", a: 27, p: 3, g: "IIIA", gIdx: 3, outer: 3, cfg: "1s² 2s² 2p⁶ 3s² 3p¹", kind: "kim loại", iso: [27], en: 1.61 },
+    { z: 14, sym: "Si", name: "Silicon", a: 28, p: 3, g: "IVA", gIdx: 4, outer: 4, cfg: "1s² 2s² 2p⁶ 3s² 3p²", kind: "á kim", iso: [28, 29, 30], en: 1.90 },
+    { z: 15, sym: "P", name: "Phosphorus", a: 31, p: 3, g: "VA", gIdx: 5, outer: 5, cfg: "1s² 2s² 2p⁶ 3s² 3p³", kind: "phi kim", iso: [31], en: 2.19 },
+    { z: 16, sym: "S", name: "Sulfur", a: 32, p: 3, g: "VIA", gIdx: 6, outer: 6, cfg: "1s² 2s² 2p⁶ 3s² 3p⁴", kind: "phi kim", iso: [32, 33, 34], en: 2.58 },
+    { z: 17, sym: "Cl", name: "Chlorine", a: 35, p: 3, g: "VIIA", gIdx: 7, outer: 7, cfg: "1s² 2s² 2p⁶ 3s² 3p⁵", kind: "phi kim", iso: [35, 37], en: 3.16 },
+    { z: 18, sym: "Ar", name: "Argon", a: 40, p: 3, g: "VIIIA", gIdx: 8, outer: 8, cfg: "1s² 2s² 2p⁶ 3s² 3p⁶", kind: "khí hiếm", iso: [36, 38, 40], en: null },
+    { z: 19, sym: "K", name: "Potassium", a: 39, p: 4, g: "IA", gIdx: 1, outer: 1, cfg: "1s² 2s² 2p⁶ 3s² 3p⁶ 4s¹", kind: "kim loại", iso: [39, 41], en: 0.82 },
+    { z: 20, sym: "Ca", name: "Calcium", a: 40, p: 4, g: "IIA", gIdx: 2, outer: 2, cfg: "1s² 2s² 2p⁶ 3s² 3p⁶ 4s²", kind: "kim loại", iso: [40, 42, 44], en: 1.00 }
+  ];
+
+  const ionSamples = [
+    { label: "Li⁺", z: 3, q: 1 }, { label: "Na⁺", z: 11, q: 1 }, { label: "K⁺", z: 19, q: 1 },
+    { label: "Mg²⁺", z: 12, q: 2 }, { label: "Ca²⁺", z: 20, q: 2 }, { label: "Al³⁺", z: 13, q: 3 },
+    { label: "F⁻", z: 9, q: -1 }, { label: "Cl⁻", z: 17, q: -1 }, { label: "O²⁻", z: 8, q: -2 },
+    { label: "S²⁻", z: 16, q: -2 }, { label: "N³⁻", z: 7, q: -3 }, { label: "P³⁻", z: 15, q: -3 },
+    { label: "Be²⁺", z: 4, q: 2 }, { label: "H⁺", z: 1, q: 1 }, { label: "H⁻", z: 1, q: -1 },
+    { label: "Br⁻", z: 35, q: -1 }, { label: "I⁻", z: 53, q: -1 }, { label: "Fe²⁺", z: 26, q: 2 },
+    { label: "Fe³⁺", z: 26, q: 3 }, { label: "Cu²⁺", z: 29, q: 2 }, { label: "Zn²⁺", z: 30, q: 2 },
+    { label: "Ag⁺", z: 47, q: 1 }, { label: "Ba²⁺", z: 56, q: 2 }
+  ];
+
+  const extraMassElements = [
+    { z: 26, sym: "Fe", a: 56 }, { z: 29, sym: "Cu", a: 64 }, { z: 30, sym: "Zn", a: 65 },
+    { z: 35, sym: "Br", a: 80 }, { z: 47, sym: "Ag", a: 108 }, { z: 53, sym: "I", a: 127 },
+    { z: 56, sym: "Ba", a: 137 }, { z: 79, sym: "Au", a: 197 }, { z: 80, sym: "Hg", a: 201 },
+    { z: 82, sym: "Pb", a: 207 }, { z: 24, sym: "Cr", a: 52 }, { z: 25, sym: "Mn", a: 55 },
+    { z: 27, sym: "Co", a: 59 }, { z: 28, sym: "Ni", a: 59 }, { z: 34, sym: "Se", a: 79 },
+    { z: 38, sym: "Sr", a: 88 }, { z: 50, sym: "Sn", a: 119 }, { z: 22, sym: "Ti", a: 48 },
+    { z: 23, sym: "V", a: 51 }, { z: 33, sym: "As", a: 75 }
+  ];
+
+  const bondSubstances = [
+    { f: "NaCl", t: "Liên kết ion", why: "tạo bởi ion Na⁺ và Cl⁻ hút nhau bằng lực tĩnh điện." },
+    { f: "KCl", t: "Liên kết ion", why: "tạo bởi ion kim loại kiềm K⁺ và phi kim Cl⁻." },
+    { f: "MgO", t: "Liên kết ion", why: "tạo bởi ion Mg²⁺ và O²⁻." },
+    { f: "CaO", t: "Liên kết ion", why: "tạo bởi ion Ca²⁺ và O²⁻." },
+    { f: "LiF", t: "Liên kết ion", why: "hiệu độ âm điện rất lớn giữa Li và F." },
+    { f: "KF", t: "Liên kết ion", why: "tạo bởi ion K⁺ và F⁻." },
+    { f: "CaCl₂", t: "Liên kết ion", why: "tạo bởi ion Ca²⁺ và Cl⁻." },
+    { f: "Na₂O", t: "Liên kết ion", why: "tạo bởi ion Na⁺ và O²⁻." },
+    { f: "BaCl₂", t: "Liên kết ion", why: "tạo bởi ion Ba²⁺ và Cl⁻." },
+    { f: "MgCl₂", t: "Liên kết ion", why: "tạo bởi ion Mg²⁺ và Cl⁻." },
+    { f: "H₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử H giống hệt nhau dùng chung 1 cặp electron." },
+    { f: "O₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử O giống hệt nhau dùng chung 2 cặp electron." },
+    { f: "N₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử N giống hệt nhau dùng chung 3 cặp electron." },
+    { f: "Cl₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử Cl giống hệt nhau dùng chung 1 cặp electron." },
+    { f: "F₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử F giống hệt nhau dùng chung 1 cặp electron." },
+    { f: "Br₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử Br giống hệt nhau dùng chung 1 cặp electron." },
+    { f: "I₂", t: "Cộng hóa trị không phân cực", why: "hai nguyên tử I giống hệt nhau dùng chung 1 cặp electron." },
+    { f: "HCl", t: "Cộng hóa trị phân cực", why: "dùng chung cặp electron lệch về phía Cl có độ âm điện lớn hơn." },
+    { f: "HBr", t: "Cộng hóa trị phân cực", why: "dùng chung cặp electron lệch về phía Br." },
+    { f: "HI", t: "Cộng hóa trị phân cực", why: "dùng chung cặp electron lệch về phía I." },
+    { f: "HF", t: "Cộng hóa trị phân cực", why: "dùng chung cặp electron lệch mạnh về phía F." },
+    { f: "H₂O", t: "Cộng hóa trị phân cực", why: "liên kết O–H có cặp electron lệch về phía O." },
+    { f: "NH₃", t: "Cộng hóa trị phân cực", why: "liên kết N–H có cặp electron lệch về phía N." },
+    { f: "H₂S", t: "Cộng hóa trị phân cực", why: "liên kết S–H có cặp electron lệch về phía S." },
+    { f: "CO", t: "Cộng hóa trị phân cực", why: "liên kết giữa C và O có độ âm điện khác nhau." },
+    { f: "SO₂", t: "Cộng hóa trị phân cực", why: "liên kết S–O phân cực về phía O." },
+    { f: "NO", t: "Cộng hóa trị phân cực", why: "liên kết giữa N và O có độ âm điện khác nhau." }
+  ];
+
+  const bondOrderFacts = [
+    { f: "H₂", pairs: 1, bondType: "liên kết đơn" },
+    { f: "Cl₂", pairs: 1, bondType: "liên kết đơn" },
+    { f: "F₂", pairs: 1, bondType: "liên kết đơn" },
+    { f: "HCl", pairs: 1, bondType: "liên kết đơn" },
+    { f: "O₂", pairs: 2, bondType: "liên kết đôi" },
+    { f: "N₂", pairs: 3, bondType: "liên kết ba" },
+    { f: "H₂O", pairs: 2, bondType: "2 liên kết đơn" },
+    { f: "NH₃", pairs: 3, bondType: "3 liên kết đơn" },
+    { f: "CH₄", pairs: 4, bondType: "4 liên kết đơn" },
+    { f: "CO₂", pairs: 4, bondType: "2 liên kết đôi" }
+  ];
+
+  const oxData = [
+    { f: "SO₂", el: "S", val: "+4" }, { f: "SO₃", el: "S", val: "+6" },
+    { f: "H₂S", el: "S", val: "−2" }, { f: "H₂SO₄", el: "S", val: "+6" },
+    { f: "H₂SO₃", el: "S", val: "+4" }, { f: "Na₂SO₄", el: "S", val: "+6" },
+    { f: "SO₄²⁻", el: "S", val: "+6" }, { f: "NH₃", el: "N", val: "−3" },
+    { f: "NH₄⁺", el: "N", val: "−3" }, { f: "N₂O", el: "N", val: "+1" },
+    { f: "NO", el: "N", val: "+2" }, { f: "N₂O₃", el: "N", val: "+3" },
+    { f: "NO₂", el: "N", val: "+4" }, { f: "N₂O₅", el: "N", val: "+5" },
+    { f: "HNO₃", el: "N", val: "+5" }, { f: "NO₃⁻", el: "N", val: "+5" },
+    { f: "KMnO₄", el: "Mn", val: "+7" }, { f: "MnO₂", el: "Mn", val: "+4" },
+    { f: "MnSO₄", el: "Mn", val: "+2" }, { f: "K₂Cr₂O₇", el: "Cr", val: "+6" },
+    { f: "K₂CrO₄", el: "Cr", val: "+6" }, { f: "Cr₂O₃", el: "Cr", val: "+3" },
+    { f: "CO", el: "C", val: "+2" }, { f: "CO₂", el: "C", val: "+4" },
+    { f: "H₂CO₃", el: "C", val: "+4" }, { f: "CO₃²⁻", el: "C", val: "+4" },
+    { f: "HCl", el: "Cl", val: "−1" }, { f: "Cl₂", el: "Cl", val: "0" },
+    { f: "HClO", el: "Cl", val: "+1" }, { f: "NaClO", el: "Cl", val: "+1" },
+    { f: "HClO₂", el: "Cl", val: "+3" }, { f: "HClO₃", el: "Cl", val: "+5" },
+    { f: "KClO₃", el: "Cl", val: "+5" }, { f: "HClO₄", el: "Cl", val: "+7" },
+    { f: "FeO", el: "Fe", val: "+2" }, { f: "Fe₂O₃", el: "Fe", val: "+3" },
+    { f: "FeCl₃", el: "Fe", val: "+3" }, { f: "FeSO₄", el: "Fe", val: "+2" },
+    { f: "CuO", el: "Cu", val: "+2" }, { f: "Cu₂O", el: "Cu", val: "+1" },
+    { f: "H₂O₂", el: "O", val: "−1" }, { f: "O₂", el: "O", val: "0" },
+    { f: "H₃PO₄", el: "P", val: "+5" }, { f: "P₂O₅", el: "P", val: "+5" },
+    { f: "PH₃", el: "P", val: "−3" }
+  ];
+
+  const redoxReactions = [
+    { eq: "2Mg + O₂ → 2MgO", red: "Mg", ox: "O₂", changeEl: "Mg", from: "0", to: "+2" },
+    { eq: "2Na + Cl₂ → 2NaCl", red: "Na", ox: "Cl₂", changeEl: "Na", from: "0", to: "+1" },
+    { eq: "Fe + CuSO₄ → FeSO₄ + Cu", red: "Fe", ox: "CuSO₄", changeEl: "Fe", from: "0", to: "+2" },
+    { eq: "Zn + 2HCl → ZnCl₂ + H₂", red: "Zn", ox: "HCl", changeEl: "Zn", from: "0", to: "+2" },
+    { eq: "4Al + 3O₂ → 2Al₂O₃", red: "Al", ox: "O₂", changeEl: "Al", from: "0", to: "+3" },
+    { eq: "2Ca + O₂ → 2CaO", red: "Ca", ox: "O₂", changeEl: "Ca", from: "0", to: "+2" },
+    { eq: "H₂ + Cl₂ → 2HCl", red: "H₂", ox: "Cl₂", changeEl: "Cl", from: "0", to: "−1" },
+    { eq: "Fe₂O₃ + 3CO → 2Fe + 3CO₂", red: "CO", ox: "Fe₂O₃", changeEl: "C", from: "+2", to: "+4" },
+    { eq: "2H₂ + O₂ → 2H₂O", red: "H₂", ox: "O₂", changeEl: "O", from: "0", to: "−2" },
+    { eq: "CuO + H₂ → Cu + H₂O", red: "H₂", ox: "CuO", changeEl: "Cu", from: "+2", to: "0" },
+    { eq: "Mg + 2HCl → MgCl₂ + H₂", red: "Mg", ox: "HCl", changeEl: "H", from: "+1", to: "0" },
+    { eq: "Zn + CuSO₄ → ZnSO₄ + Cu", red: "Zn", ox: "CuSO₄", changeEl: "Cu", from: "+2", to: "0" },
+    { eq: "2K + Cl₂ → 2KCl", red: "K", ox: "Cl₂", changeEl: "Cl", from: "0", to: "−1" },
+    { eq: "S + O₂ → SO₂", red: "S", ox: "O₂", changeEl: "S", from: "0", to: "+4" },
+    { eq: "C + O₂ → CO₂", red: "C", ox: "O₂", changeEl: "C", from: "0", to: "+4" }
+  ];
+
+  const stoichEquations = [
+    { eq: "N₂O₅ + 2NaOH → 2NaNO₃ + H₂O", aName: "N₂O₅", aCoef: 1, bName: "NaOH", bCoef: 2 },
+    { eq: "2Mg + O₂ → 2MgO", aName: "O₂", aCoef: 1, bName: "MgO", bCoef: 2 },
+    { eq: "2Mg + O₂ → 2MgO", aName: "Mg", aCoef: 2, bName: "O₂", bCoef: 1 },
+    { eq: "4Al + 3O₂ → 2Al₂O₃", aName: "Al", aCoef: 4, bName: "O₂", bCoef: 3 },
+    { eq: "4Al + 3O₂ → 2Al₂O₃", aName: "Al", aCoef: 4, bName: "Al₂O₃", bCoef: 2 },
+    { eq: "N₂ + 3H₂ ⇌ 2NH₃", aName: "N₂", aCoef: 1, bName: "H₂", bCoef: 3 },
+    { eq: "N₂ + 3H₂ ⇌ 2NH₃", aName: "N₂", aCoef: 1, bName: "NH₃", bCoef: 2 },
+    { eq: "2SO₂ + O₂ ⇌ 2SO₃", aName: "SO₂", aCoef: 2, bName: "O₂", bCoef: 1 },
+    { eq: "Zn + 2HCl → ZnCl₂ + H₂", aName: "Zn", aCoef: 1, bName: "HCl", bCoef: 2 },
+    { eq: "Fe + 2HCl → FeCl₂ + H₂", aName: "HCl", aCoef: 2, bName: "H₂", bCoef: 1 },
+    { eq: "2Na + Cl₂ → 2NaCl", aName: "Cl₂", aCoef: 1, bName: "NaCl", bCoef: 2 },
+    { eq: "CaCO₃ + 2HCl → CaCl₂ + CO₂ + H₂O", aName: "CaCO₃", aCoef: 1, bName: "HCl", bCoef: 2 },
+    { eq: "2Al + 6HCl → 2AlCl₃ + 3H₂", aName: "Al", aCoef: 2, bName: "H₂", bCoef: 3 },
+    { eq: "Fe₂O₃ + 3CO → 2Fe + 3CO₂", aName: "Fe₂O₃", aCoef: 1, bName: "Fe", bCoef: 2 },
+    { eq: "Fe₂O₃ + 3CO → 2Fe + 3CO₂", aName: "Fe₂O₃", aCoef: 1, bName: "CO", bCoef: 3 },
+    { eq: "2KClO₃ → 2KCl + 3O₂", aName: "KClO₃", aCoef: 2, bName: "O₂", bCoef: 3 }
+  ];
+
+  const moleValues = [0.05, 0.08, 0.1, 0.12, 0.15, 0.16, 0.18, 0.2, 0.24, 0.25, 0.3, 0.32, 0.35, 0.36, 0.4, 0.45, 0.48, 0.5, 0.6, 0.64, 0.7, 0.72, 0.75, 0.8, 0.9, 1.0, 1.2, 1.4, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.5, 3.0, 3.2, 3.5, 4.0, 4.5, 5.0];
+
+  const topicLabels = {
+    atom: "Cấu tạo nguyên tử",
+    table: "Bảng tuần hoàn",
+    bond: "Liên kết hóa học",
+    redox: "Oxi hóa – khử & Mol"
+  };
+
+  function fmtNum(n) {
+    return String(Number(n.toFixed(3))).replace(".", ",");
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function makeChoices(correct, distractors) {
+    const unique = [String(correct)];
+    for (const d of distractors) {
+      const s = String(d);
+      if (!unique.includes(s)) unique.push(s);
+      if (unique.length === 4) break;
+    }
+    const ordered = shuffle(unique);
+    return { a: ordered, c: ordered.indexOf(String(correct)) };
+  }
+
+  function buildQuestionBank() {
+    const bank = [];
+    const add = (id, topic, q, correct, distractors, e) => {
+      const mc = makeChoices(correct, distractors);
+      if (mc.a.length < 2) return;
+      bank.push({ id, topic, q, a: mc.a, c: mc.c, e });
+    };
+
+    // --- 1. ATOMIC STRUCTURE (atom) ---
+    for (const el of elements) {
+      // Electrons of neutral atom
+      add(
+        `atom_e_${el.z}`, "atom",
+        `Nguyên tử ${el.name} (${el.sym}) trung hòa có Z = ${el.z}. Số electron là bao nhiêu?`,
+        `${el.z}`,
+        [`${Math.max(0, el.z - 1)}`, `${el.z + 1}`, `${el.a}`, `${el.a - el.z}`],
+        `Nguyên tử trung hòa có p = e = Z = ${el.z}.`
+      );
+      // Protons from Z
+      add(
+        `atom_p_${el.z}`, "atom",
+        `Số proton trong hạt nhân nguyên tử có ký hiệu ${el.sym} (Z = ${el.z}, A = ${el.a}) là?`,
+        `${el.z}`,
+        [`${el.a - el.z}`, `${el.a}`, `${el.z + 2}`, `${Math.max(1, el.z - 1)}`],
+        `Số proton bằng số hiệu nguyên tử Z = ${el.z}.`
+      );
+      // Mass number A from Z and n
+      const n0 = el.a - el.z;
+      add(
+        `atom_a_${el.z}`, "atom",
+        `Nguyên tử ${el.sym} có ${el.z} proton và ${n0} neutron. Số khối A bằng bao nhiêu?`,
+        `${el.a}`,
+        [`${el.z}`, `${n0}`, `${el.a + 1}`, `${el.a - 1}`],
+        `A = p + n = ${el.z} + ${n0} = ${el.a}.`
+      );
+      // Total subatomic particles p+n+e
+      const totalParticles = 2 * el.z + n0;
+      add(
+        `atom_tot_${el.z}`, "atom",
+        `Nguyên tử trung hòa ${el.sym} (Z = ${el.z}, A = ${el.a}) có tổng số hạt cơ bản (p + n + e) là?`,
+        `${totalParticles}`,
+        [`${el.a}`, `${totalParticles + 1}`, `${totalParticles - el.z}`, `${2 * el.a}`],
+        `Tổng số hạt = p + n + e = Z + A = ${el.z} + ${el.a} = ${totalParticles}.`
+      );
+      // Isotopes -> neutron count
+      for (const isoA of el.iso) {
+        const n = isoA - el.z;
+        add(
+          `atom_iso_n_${el.z}_${isoA}`, "atom",
+          `Đồng vị ${isoA}${el.sym} (Z = ${el.z}, A = ${isoA}) có bao nhiêu neutron?`,
+          `${n}`,
+          [`${el.z}`, `${isoA}`, `${n + 1}`, `${Math.max(0, n - 1)}`],
+          `n = A − Z = ${isoA} − ${el.z} = ${n}.`
+        );
+        add(
+          `atom_iso_a_${el.z}_${isoA}`, "atom",
+          `Một đồng vị của ${el.name} có Z = ${el.z} và ${n} neutron. Ký hiệu số khối của đồng vị đó là?`,
+          `${isoA}`,
+          [`${isoA + 1}`, `${Math.max(1, isoA - 1)}`, `${el.z}`, `${isoA + 2}`],
+          `A = Z + n = ${el.z} + ${n} = ${isoA}.`
+        );
+      }
+      // Electron configuration -> element
+      const otherSyms = shuffle(elements.filter(x => x.z !== el.z).map(x => x.sym)).slice(0, 3);
+      add(
+        `atom_cfg_sym_${el.z}`, "atom",
+        `Cấu hình electron ${el.cfg} thuộc nguyên tố nào?`,
+        el.sym,
+        otherSyms,
+        `Tổng số electron = ${el.z}, nên Z = ${el.z}, là nguyên tố ${el.name} (${el.sym}).`
+      );
+      // Element -> electron config
+      const otherCfgs = shuffle(elements.filter(x => x.z !== el.z).map(x => x.cfg)).slice(0, 3);
+      add(
+        `atom_sym_cfg_${el.z}`, "atom",
+        `Cấu hình electron của nguyên tử ${el.name} (Z = ${el.z}) là?`,
+        el.cfg,
+        otherCfgs,
+        `Phân bố ${el.z} electron theo mức năng lượng cho cấu hình ${el.cfg}.`
+      );
+      // Number of electron shells
+      add(
+        `atom_shell_${el.z}`, "atom",
+        `Nguyên tử có cấu hình ${el.cfg} (Z = ${el.z}) có bao nhiêu lớp electron?`,
+        `${el.p}`,
+        [`${el.p === 1 ? 2 : el.p - 1}`, `${el.p + 1}`, `${el.p + 2}`],
+        `Số lớp electron bằng số thứ tự lớp lớn nhất (${el.p}).`
+      );
     }
 
-    function updateProgress() {
-      const count = mastered.size;
-      const total = CHAPTERS.length;
-      document.getElementById("progress-text").textContent = `${count}/${total}`;
-      document.getElementById("progress-bar").style.width = `${(count / total) * 100}%`;
+    // Extra heavier elements (Z = 22..82) for neutron/mass/total particles
+    for (const ex of extraMassElements) {
+      const n = ex.a - ex.z;
+      add(
+        `atom_ex_n_${ex.z}`, "atom",
+        `Nguyên tử ${ex.sym} có Z = ${ex.z} và số khối A = ${ex.a}. Số neutron là?`,
+        `${n}`,
+        [`${ex.z}`, `${ex.a}`, `${n + 2}`, `${n - 2}`],
+        `n = A − Z = ${ex.a} − ${ex.z} = ${n}.`
+      );
+      add(
+        `atom_ex_tot_${ex.z}`, "atom",
+        `Nguyên tử trung hòa ${ex.sym} (Z = ${ex.z}, A = ${ex.a}) có tổng số hạt cơ bản là?`,
+        `${ex.z + ex.a}`,
+        [`${ex.a}`, `${2 * ex.a}`, `${ex.z + ex.a + 2}`, `${ex.z + ex.a - 2}`],
+        `p + n + e = Z + A = ${ex.z} + ${ex.a} = ${ex.z + ex.a}.`
+      );
+      add(
+        `atom_ex_a_${ex.z}`, "atom",
+        `Nguyên tử ${ex.sym} có ${ex.z} proton và ${n} neutron. Số khối A là?`,
+        `${ex.a}`,
+        [`${ex.a + 1}`, `${ex.a - 1}`, `${n}`, `${ex.a + 2}`],
+        `A = p + n = ${ex.z} + ${n} = ${ex.a}.`
+      );
     }
 
-    // Theme toggle
-    const themeBtn = document.getElementById("theme-toggle");
-    themeBtn.addEventListener("click", () => {
-      const isDark = document.documentElement.classList.toggle("dark");
-      themeBtn.textContent = isDark ? "Giao diện sáng" : "Giao diện tối";
+    // Ions electron count
+    for (const ion of ionSamples) {
+      const eCount = ion.z - ion.q;
+      add(
+        `atom_ion_e_${ion.label}`, "atom",
+        `Ion ${ion.label} (biết Z = ${ion.z}) có bao nhiêu electron?`,
+        `${eCount}`,
+        [`${ion.z}`, `${ion.z + ion.q}`, `${Math.max(0, eCount - 1)}`, `${eCount + 1}`],
+        ion.q > 0
+          ? `Ion dương ${ion.label} đã nhường ${ion.q}e nên còn ${ion.z} − ${ion.q} = ${eCount} electron.`
+          : `Ion âm ${ion.label} đã nhận ${Math.abs(ion.q)}e nên có ${ion.z} + ${Math.abs(ion.q)} = ${eCount} electron.`
+      );
+      add(
+        `atom_ion_p_${ion.label}`, "atom",
+        `Ion ${ion.label} (biết Z = ${ion.z}) có bao nhiêu proton trong hạt nhân?`,
+        `${ion.z}`,
+        [`${eCount}`, `${ion.z + Math.abs(ion.q)}`, `${Math.max(1, ion.z - 2)}`],
+        `Sự tạo ion chỉ thay đổi electron, số proton vẫn bằng Z = ${ion.z}.`
+      );
+    }
+
+    // --- 2. PERIODIC TABLE (table) ---
+    const allGroups = ["IA", "IIA", "IIIA", "IVA", "VA", "VIA", "VIIA", "VIIIA"];
+    for (const el of elements) {
+      add(
+        `tbl_period_${el.z}`, "table",
+        `Nguyên tố ${el.name} (Z = ${el.z}, cấu hình ${el.cfg}) thuộc chu kỳ nào?`,
+        `Chu kỳ ${el.p}`,
+        ["Chu kỳ 1", "Chu kỳ 2", "Chu kỳ 3", "Chu kỳ 4"].filter(x => x !== `Chu kỳ ${el.p}`),
+        `Số thứ tự chu kỳ bằng số lớp electron (${el.p}).`
+      );
+      if (el.z !== 2) {
+        add(
+          `tbl_group_${el.z}`, "table",
+          `Nguyên tố ${el.name} (${el.sym}, Z = ${el.z}) thuộc nhóm nào trong bảng tuần hoàn?`,
+          `Nhóm ${el.g}`,
+          shuffle(allGroups.filter(g => g !== el.g)).slice(0, 3).map(g => `Nhóm ${g}`),
+          `Nguyên tử có ${el.outer} electron lớp ngoài cùng (nguyên tố nhóm A), nên thuộc nhóm ${el.g}.`
+        );
+      }
+      add(
+        `tbl_outer_${el.z}`, "table",
+        `Nguyên tử ${el.sym} (cấu hình ${el.cfg}) có bao nhiêu electron ở lớp ngoài cùng?`,
+        `${el.outer}`,
+        shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter(x => x !== el.outer)).slice(0, 3).map(String),
+        `Nhìn vào lớp electron có số thứ tự lớn nhất (lớp ${el.p}) trong ${el.cfg}: có ${el.outer} electron.`
+      );
+      add(
+        `tbl_kind_${el.z}`, "table",
+        `Theo phân loại cơ bản, nguyên tố ${el.name} (${el.sym}, Z = ${el.z}) là?`,
+        el.kind.charAt(0).toUpperCase() + el.kind.slice(1),
+        ["Kim loại", "Phi kim", "Á kim", "Khí hiếm"].filter(k => k.toLowerCase() !== el.kind),
+        `${el.sym} (chu kỳ ${el.p}, nhóm ${el.g}) là ${el.kind}.`
+      );
+    }
+
+    // Periodic trend comparisons within same period (exclude noble gases)
+    const periodsToCompare = [2, 3];
+    for (const p of periodsToCompare) {
+      const members = elements.filter(x => x.p === p && x.g !== "VIIIA");
+      for (let i = 0; i < members.length; i += 1) {
+        for (let j = i + 1; j < members.length; j += 1) {
+          const left = members[i];
+          const right = members[j];
+          // Atomic radius decreases left -> right
+          add(
+            `tbl_tr_r_p_${left.z}_${right.z}`, "table",
+            `Cùng thuộc chu kỳ ${p}, nguyên tử nào có bán kính nguyên tử lớn hơn: ${left.sym} (Z=${left.z}) hay ${right.sym} (Z=${right.z})?`,
+            left.sym,
+            [right.sym, "Bằng nhau", "Không so sánh được"],
+            `Trong cùng một chu kỳ, khi Z tăng dần thì bán kính nguyên tử giảm dần nên R(${left.sym}) > R(${right.sym}).`
+          );
+          // Electronegativity increases left -> right
+          add(
+            `tbl_tr_en_p_${left.z}_${right.z}`, "table",
+            `Cùng thuộc chu kỳ ${p}, nguyên tố nào có độ âm điện lớn hơn: ${left.sym} (Z=${left.z}) hay ${right.sym} (Z=${right.z})?`,
+            right.sym,
+            [left.sym, "Bằng nhau", "Không xác định"],
+            `Trong cùng một chu kỳ, khi Z tăng thì độ âm điện tăng nên χ(${right.sym}) > χ(${left.sym}).`
+          );
+          // Metallic character decreases left -> right
+          add(
+            `tbl_tr_met_p_${left.z}_${right.z}`, "table",
+            `Cùng thuộc chu kỳ ${p}, nguyên tố nào có tính kim loại mạnh hơn: ${left.sym} (Z=${left.z}) hay ${right.sym} (Z=${right.z})?`,
+            left.sym,
+            [right.sym, "Bằng nhau", "Cả hai đều là khí hiếm"],
+            `Trong cùng chu kỳ, từ trái sang phải tính kim loại giảm dần nên ${left.sym} mạnh hơn ${right.sym}.`
+          );
+          // Nonmetallic character increases left -> right
+          add(
+            `tbl_tr_non_p_${left.z}_${right.z}`, "table",
+            `Cùng thuộc chu kỳ ${p}, nguyên tố nào có tính phi kim mạnh hơn: ${left.sym} (Z=${left.z}) hay ${right.sym} (Z=${right.z})?`,
+            right.sym,
+            [left.sym, "Bằng nhau", "Cả hai đều là khí hiếm"],
+            `Trong cùng chu kỳ, từ trái sang phải tính phi kim tăng dần nên ${right.sym} mạnh hơn ${left.sym}.`
+          );
+        }
+      }
+    }
+
+    // Periodic trend comparisons within same group A (exclude H from IA and noble gases)
+    const groupLists = [
+      elements.filter(x => x.g === "IA" && x.z > 1),
+      elements.filter(x => x.g === "IIA"),
+      elements.filter(x => x.g === "IIIA"),
+      elements.filter(x => x.g === "IVA"),
+      elements.filter(x => x.g === "VA"),
+      elements.filter(x => x.g === "VIA"),
+      elements.filter(x => x.g === "VIIA")
+    ];
+    for (const grp of groupLists) {
+      for (let i = 0; i < grp.length; i += 1) {
+        for (let j = i + 1; j < grp.length; j += 1) {
+          const top = grp[i];
+          const bot = grp[j];
+          add(
+            `tbl_tr_r_g_${top.z}_${bot.z}`, "table",
+            `Cùng thuộc nhóm ${top.g}, nguyên tử nào có bán kính nguyên tử lớn hơn: ${top.sym} hay ${bot.sym}?`,
+            bot.sym,
+            [top.sym, "Bằng nhau", "Không so sánh được"],
+            `Trong cùng nhóm A, từ trên xuống dưới số lớp electron tăng nên R(${bot.sym}) > R(${top.sym}).`
+          );
+          add(
+            `tbl_tr_en_g_${top.z}_${bot.z}`, "table",
+            `Cùng thuộc nhóm ${top.g}, nguyên tố nào có độ âm điện lớn hơn: ${top.sym} hay ${bot.sym}?`,
+            top.sym,
+            [bot.sym, "Bằng nhau", "Không xác định"],
+            `Trong cùng nhóm A, từ trên xuống dưới độ âm điện giảm nên χ(${top.sym}) > χ(${bot.sym}).`
+          );
+          add(
+            `tbl_tr_met_g_${top.z}_${bot.z}`, "table",
+            `Cùng thuộc nhóm ${top.g}, nguyên tố nào có tính kim loại mạnh hơn: ${top.sym} hay ${bot.sym}?`,
+            bot.sym,
+            [top.sym, "Bằng nhau", "Không so sánh được"],
+            `Trong cùng nhóm A, đi từ trên xuống dưới tính kim loại tăng dần nên ${bot.sym} mạnh hơn ${top.sym}.`
+          );
+        }
+      }
+    }
+
+    // --- 3. CHEMICAL BONDING (bond) ---
+    const bondTypesAll = ["Liên kết ion", "Cộng hóa trị không phân cực", "Cộng hóa trị phân cực", "Liên kết kim loại"];
+    for (const bs of bondSubstances) {
+      add(
+        `bond_type_${bs.f}`, "bond",
+        `Loại liên kết chủ yếu trong phân tử/tinh thể ${bs.f} là?`,
+        bs.t,
+        bondTypesAll.filter(x => x !== bs.t),
+        `${bs.f} có ${bs.t.toLowerCase()} vì ${bs.why}`
+      );
+      add(
+        `bond_is_ion_${bs.f}`, "bond",
+        `Chất ${bs.f} có thuộc loại hợp chất ion hay không?`,
+        bs.t === "Liên kết ion" ? "Có, liên kết chủ yếu là ion" : "Không, liên kết chủ yếu là cộng hóa trị",
+        bs.t === "Liên kết ion"
+          ? ["Không, là cộng hóa trị không phân cực", "Không, là cộng hóa trị phân cực", "Không, là liên kết kim loại"]
+          : ["Có, liên kết chủ yếu là ion", "Chỉ có lực hút giữa neutron", "Là liên kết kim loại"],
+        `${bs.f} có ${bs.t.toLowerCase()} (${bs.why})`
+      );
+    }
+
+    for (const bo of bondOrderFacts) {
+      add(
+        `bond_pairs_${bo.f}`, "bond",
+        `Trong phân tử ${bo.f}, tổng số cặp electron dùng chung là bao nhiêu?`,
+        `${bo.pairs}`,
+        [1, 2, 3, 4, 5].filter(x => x !== bo.pairs).slice(0, 3).map(String),
+        `Phân tử ${bo.f} có ${bo.bondType}, tương ứng ${bo.pairs} cặp electron dùng chung.`
+      );
+      add(
+        `bond_order_${bo.f}`, "bond",
+        `Đặc điểm liên kết trong phân tử ${bo.f} là?`,
+        bo.bondType.charAt(0).toUpperCase() + bo.bondType.slice(1),
+        ["Liên kết đơn", "Liên kết đôi", "Liên kết ba", "2 liên kết đơn", "3 liên kết đơn", "4 liên kết đơn", "2 liên kết đôi"]
+          .filter(x => x.toLowerCase() !== bo.bondType)
+          .slice(0, 3),
+        `Phân tử ${bo.f} chứa ${bo.bondType} (${bo.pairs} cặp electron dùng chung).`
+      );
+    }
+
+    // Octet rule tendency
+    const octetTargets = elements.filter(x => x.z >= 3 && x.z <= 20 && x.g !== "IVA" && x.g !== "VIIIA");
+    for (const el of octetTargets) {
+      const lose = el.outer <= 3;
+      const num = lose ? el.outer : (8 - el.outer);
+      const ans = lose ? `Nhường ${num} electron` : `Nhận ${num} electron`;
+      add(
+        `bond_oct_${el.z}`, "bond",
+        `Theo quy tắc octet, nguyên tử ${el.name} (${el.sym}, nhóm ${el.g}, có ${el.outer}e lớp ngoài cùng) có xu hướng?`,
+        ans,
+        [
+          lose ? `Nhận ${num} electron` : `Nhường ${num} electron`,
+          lose ? `Nhường ${num + 1} electron` : `Nhận ${num + 1} electron`,
+          "Không thay đổi electron"
+        ],
+        `${el.sym} có ${el.outer} electron lớp ngoài cùng nên có xu hướng ${ans.toLowerCase()} để đạt cấu hình bền khí hiếm.`
+      );
+    }
+
+    // --- 4. OXIDATION NUMBERS, REDOX & STOICHIOMETRY (redox) ---
+    const oxChoicesPool = ["−3", "−2", "−1", "0", "+1", "+2", "+3", "+4", "+5", "+6", "+7"];
+    for (const ox of oxData) {
+      add(
+        `redox_ox_${ox.f}_${ox.el}`, "redox",
+        `Số oxi hóa của nguyên tố ${ox.el} trong ${ox.f} là?`,
+        ox.val,
+        shuffle(oxChoicesPool.filter(v => v !== ox.val)).slice(0, 3),
+        `Áp dụng quy tắc tổng số oxi hóa (H thường +1, O thường −2, kim loại kiềm +1): trong ${ox.f}, ${ox.el} có số oxi hóa ${ox.val}.`
+      );
+    }
+
+    for (let i = 0; i < redoxReactions.length; i += 1) {
+      const r = redoxReactions[i];
+      const decFrom = Number(r.from.replace("−", "-"));
+      const decTo = Number(r.to.replace("−", "-"));
+      const isOxProcess = decTo > decFrom;
+
+      add(
+        `redox_red_${i}`, "redox",
+        `Trong phản ứng ${r.eq}, chất đóng vai trò chất khử là?`,
+        r.red,
+        [r.ox, "Không có chất khử", "Cả hai đều là chất oxi hóa"],
+        `Chất khử nhường electron (số oxi hóa tăng). Ở đây ${r.red} là chất khử.`
+      );
+      add(
+        `redox_oxagent_${i}`, "redox",
+        `Trong phản ứng ${r.eq}, chất đóng vai trò chất oxi hóa là?`,
+        r.ox,
+        [r.red, "Không có chất oxi hóa", "Cả hai đều là chất khử"],
+        `Chất oxi hóa nhận electron (số oxi hóa giảm). Ở đây ${r.ox} là chất oxi hóa.`
+      );
+      add(
+        `redox_chg_${i}`, "redox",
+        `Trong phản ứng ${r.eq}, số oxi hóa của ${r.changeEl} thay đổi như thế nào?`,
+        `${r.from} → ${r.to}`,
+        [`${r.to} → ${r.from}`, `0 → +3`, `−1 → +1`].filter(x => x !== `${r.from} → ${r.to}`),
+        `${r.changeEl} ${isOxProcess ? "tăng" : "giảm"} số oxi hóa từ ${r.from} đến ${r.to} (${isOxProcess ? "bị oxi hóa" : "bị khử"}).`
+      );
+    }
+
+    // Massive stoichiometry mole calculation pool (16 equations × 21 amounts × 2 directions)
+    for (let i = 0; i < stoichEquations.length; i += 1) {
+      const st = stoichEquations[i];
+      for (let j = 0; j < moleValues.length; j += 1) {
+        const mA = moleValues[j];
+        const mB = (mA * st.bCoef) / st.aCoef;
+        if (Math.abs(mB * 1000 - Math.round(mB * 1000)) < 1e-6 && mB > 0) {
+          add(
+            `stoich_ab_${i}_${j}`, "redox",
+            `Cho phương trình ${st.eq}. Nếu có ${fmtNum(mA)} mol ${st.aName} phản ứng vừa đủ thì số mol ${st.bName} tương ứng là?`,
+            `${fmtNum(mB)} mol`,
+            [
+              `${fmtNum(mB * 2)} mol`,
+              `${fmtNum(mB / 2)} mol`,
+              `${fmtNum(mA)} mol`,
+              `${fmtNum(mB + 0.2)} mol`
+            ],
+            `Tỉ lệ mol ${st.aName} : ${st.bName} = ${st.aCoef} : ${st.bCoef}, nên n(${st.bName}) = ${fmtNum(mA)} × ${st.bCoef}/${st.aCoef} = ${fmtNum(mB)} mol.`
+          );
+        }
+        const mA2 = (mA * st.aCoef) / st.bCoef;
+        if (Math.abs(mA2 * 1000 - Math.round(mA2 * 1000)) < 1e-6 && mA2 > 0) {
+          add(
+            `stoich_ba_${i}_${j}`, "redox",
+            `Cho phương trình ${st.eq}. Để có ${fmtNum(mA)} mol ${st.bName} thì số mol ${st.aName} tương ứng là?`,
+            `${fmtNum(mA2)} mol`,
+            [
+              `${fmtNum(mA2 * 2)} mol`,
+              `${fmtNum(mA2 / 2)} mol`,
+              `${fmtNum(mA)} mol`,
+              `${fmtNum(mA2 + 0.3)} mol`
+            ],
+            `Tỉ lệ mol ${st.aName} : ${st.bName} = ${st.aCoef} : ${st.bCoef}, nên n(${st.aName}) = ${fmtNum(mA)} × ${st.aCoef}/${st.bCoef} = ${fmtNum(mA2)} mol.`
+          );
+        }
+      }
+    }
+
+    return bank;
+  }
+
+  const questionBank = buildQuestionBank();
+
+  // Safe storage helpers (fallback to in-memory when localStorage is blocked)
+  let storageAvailable = true;
+  function readStorage(key, fallback) {
+    try {
+      const value = window.localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch (_) {
+      storageAvailable = false;
+      return fallback;
+    }
+  }
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {
+      storageAvailable = false;
+    }
+  }
+
+  let done = [];
+  try {
+    const parsed = JSON.parse(readStorage("hq_done", "[]"));
+    if (Array.isArray(parsed)) {
+      done = parsed.filter(idx => Number.isInteger(idx) && idx >= 0 && idx < lessons.length);
+    }
+  } catch (_) {
+    done = [];
+  }
+
+  let usedIds = [];
+  try {
+    const parsedUsed = JSON.parse(readStorage("hq_used_q", "[]"));
+    if (Array.isArray(parsedUsed)) {
+      usedIds = parsedUsed.filter(x => typeof x === "string");
+    }
+  } catch (_) {
+    usedIds = [];
+  }
+
+  const parsedScore = Number(readStorage("hq_score", "0"));
+  let score = Number.isFinite(parsedScore) && parsedScore >= 0 ? parsedScore : 0;
+  let streak = 0;
+  let currentLesson = 0;
+  let sessionQuestions = [];
+  let qi = 0;
+  let answered = false;
+  let ri = 0;
+
+  function save() {
+    writeStorage("hq_done", JSON.stringify(done));
+    writeStorage("hq_score", String(score));
+    // Cap stored history lightly to avoid quota issues
+    if (usedIds.length > questionBank.length) {
+      usedIds = usedIds.slice(-questionBank.length);
+    }
+    writeStorage("hq_used_q", JSON.stringify(usedIds));
+    updateStats();
+  }
+
+  function updatePoolStats() {
+    const filter = document.getElementById("topicFilter").value;
+    const eligible = filter === "all"
+      ? questionBank
+      : questionBank.filter(q => q.topic === filter);
+    const usedSet = new Set(usedIds);
+    const seenCount = eligible.filter(q => usedSet.has(q.id)).length;
+    document.getElementById("poolStats").textContent =
+      `Kho đề: ${questionBank.length.toLocaleString("vi-VN")} câu • Đã gặp: ${seenCount}/${eligible.length.toLocaleString("vi-VN")}`;
+  }
+
+  function updateStats() {
+    document.getElementById("score").textContent = String(score);
+    document.getElementById("streak").textContent = String(streak);
+    document.getElementById("learned").textContent = String(done.length);
+    document.getElementById("progressBar").style.width = `${(done.length / lessons.length) * 100}%`;
+    document.getElementById("progressText").textContent = `${done.length}/${lessons.length} bài học đã đánh dấu hoàn thành.`;
+    const statusEl = document.getElementById("storageStatus");
+    if (statusEl) {
+      statusEl.textContent = storageAvailable
+        ? `Tiến độ được lưu trên thiết bị này • Kho ${questionBank.length.toLocaleString("vi-VN")} câu hỏi`
+        : `Đang lưu tạm trong phiên mở này • Kho ${questionBank.length.toLocaleString("vi-VN")} câu hỏi`;
+    }
+    updatePoolStats();
+  }
+
+  function scrollTopSmooth() {
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (_) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function showTab(id) {
+    document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === id));
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === id));
+    if (id === "lessons") renderLessons();
+    if (id === "quiz") updatePoolStats();
+    scrollTopSmooth();
+  }
+
+  function renderLessons() {
+    const list = document.getElementById("lessonList");
+    list.innerHTML = "";
+    lessons.forEach((l, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lesson-btn" + (i === currentLesson ? " active" : "");
+      btn.textContent = (done.includes(i) ? "✓ " : "") + l.icon + " " + l.title;
+      btn.addEventListener("click", () => selectLesson(i));
+      list.appendChild(btn);
+    });
+    selectLesson(currentLesson);
+  }
+
+  function selectLesson(i) {
+    currentLesson = i;
+    document.querySelectorAll(".lesson-btn").forEach((b, j) => {
+      b.classList.toggle("active", i === j);
+    });
+    const l = lessons[i];
+    const content = document.getElementById("lessonContent");
+    content.innerHTML = l.body;
+    const markBtn = document.createElement("button");
+    markBtn.type = "button";
+    markBtn.className = "primary";
+    markBtn.textContent = done.includes(i) ? "Đã hoàn thành ✓" : "Đánh dấu đã học ✓";
+    markBtn.disabled = done.includes(i);
+    markBtn.addEventListener("click", () => markDone(i));
+    content.appendChild(markBtn);
+  }
+
+  function markDone(i) {
+    if (!done.includes(i)) {
+      done.push(i);
+      score += 5;
+      save();
+    }
+    renderLessons();
+  }
+
+  function buildNewQuizDeck() {
+    const filter = document.getElementById("topicFilter").value;
+    const count = Number(document.getElementById("batchSize").value) || 10;
+    const eligible = filter === "all"
+      ? questionBank
+      : questionBank.filter(q => q.topic === filter);
+
+    const usedSet = new Set(usedIds);
+    let unused = eligible.filter(q => !usedSet.has(q.id));
+    let notice = "";
+
+    if (unused.length < count) {
+      // Reset only the selected topic's history so fresh questions start over
+      const eligibleIds = new Set(eligible.map(q => q.id));
+      usedIds = usedIds.filter(id => !eligibleIds.has(id));
+      unused = eligible.slice();
+      notice = "Đã quét hết vòng câu hỏi của mục này — tự động mở vòng mới!";
+      save();
+    }
+
+    sessionQuestions = shuffle(unused).slice(0, Math.min(count, unused.length));
+    qi = 0;
+    document.getElementById("cycleNotice").textContent = notice;
+    renderQuestion();
+    updatePoolStats();
+  }
+
+  function renderQuestion() {
+    const q = sessionQuestions[qi];
+    if (!q) return;
+    answered = false;
+    if (!usedIds.includes(q.id)) {
+      usedIds.push(q.id);
+      save();
+    }
+
+    document.getElementById("quizCount").textContent = `Câu ${qi + 1}/${sessionQuestions.length}`;
+    document.getElementById("quizTopic").textContent = topicLabels[q.topic] || "Hóa 10";
+    document.getElementById("quizBar").style.width = `${(qi / sessionQuestions.length) * 100}%`;
+    document.getElementById("quizQuestion").textContent = q.q;
+
+    const box = document.getElementById("quizAnswers");
+    box.innerHTML = "";
+    q.a.forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer";
+      btn.textContent = `${String.fromCharCode(65 + idx)}. ${val}`;
+      btn.addEventListener("click", () => answerQuestion(idx));
+      box.appendChild(btn);
     });
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.setAttribute("aria-selected", String(btn.dataset.tab === tabName));
-      });
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
-      });
+    const fb = document.getElementById("quizFeedback");
+    fb.className = "feedback";
+    fb.textContent = "";
+
+    const nextBtn = document.getElementById("nextQuiz");
+    nextBtn.disabled = true;
+    nextBtn.textContent = qi === sessionQuestions.length - 1 ? "Xem kết quả" : "Câu tiếp →";
+    updatePoolStats();
+  }
+
+  function answerQuestion(idx) {
+    if (answered) return;
+    answered = true;
+    const q = sessionQuestions[qi];
+    const buttons = [...document.querySelectorAll("#quizAnswers button")];
+    buttons.forEach(b => { b.disabled = true; });
+    if (buttons[q.c]) buttons[q.c].classList.add("correct");
+
+    const fb = document.getElementById("quizFeedback");
+    if (idx === q.c) {
+      score += 10;
+      streak += 1;
+      fb.textContent = "Chính xác! " + q.e;
+      fb.className = "feedback show good";
+    } else {
+      streak = 0;
+      if (buttons[idx]) buttons[idx].classList.add("wrong");
+      fb.textContent = "Chưa đúng. " + q.e;
+      fb.className = "feedback show bad";
     }
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    save();
+    document.getElementById("nextQuiz").disabled = false;
+  }
+
+  function nextQuestion() {
+    if (!answered) return;
+    if (qi < sessionQuestions.length - 1) {
+      qi += 1;
+      renderQuestion();
+    } else {
+      document.getElementById("quizQuestion").textContent = "Hoàn thành bộ đề!";
+      document.getElementById("quizAnswers").innerHTML = "";
+      const fb = document.getElementById("quizFeedback");
+      fb.textContent = `Điểm hiện tại của bạn: ${score} ⭐ — Bấm "Làm lại" để nhận loạt câu hỏi hoàn toàn mới!`;
+      fb.className = "feedback show good";
+      document.getElementById("nextQuiz").disabled = true;
+      document.getElementById("quizBar").style.width = "100%";
+    }
+  }
+
+  function renderRiddle() {
+    const r = riddles[ri];
+    document.getElementById("riddleType").textContent = `Câu đố ${ri + 1}/${riddles.length}`;
+    document.getElementById("riddleQuestion").textContent = r.q;
+
+    const box = document.getElementById("riddleOptions");
+    box.innerHTML = "";
+    box.dataset.done = "";
+
+    const fb = document.getElementById("riddleFeedback");
+    fb.className = "feedback";
+    fb.textContent = "";
+
+    r.a.forEach((val, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "answer";
+      btn.textContent = val;
+      btn.addEventListener("click", () => {
+        if (box.dataset.done === "1") return;
+        box.dataset.done = "1";
+        [...box.children].forEach(b => { b.disabled = true; });
+        if (idx === r.c) {
+          btn.classList.add("correct");
+          score += 5;
+          fb.className = "feedback show good";
+          fb.textContent = "Chuẩn! " + r.e;
+        } else {
+          btn.classList.add("wrong");
+          if (box.children[r.c]) box.children[r.c].classList.add("correct");
+          fb.className = "feedback show bad";
+          fb.textContent = `Đáp án đúng: ${r.a[r.c]}. ${r.e}`;
+        }
+        save();
+      });
+      box.appendChild(btn);
     });
+  }
 
-    function renderMap() {
-      const nodesG = document.getElementById("map-nodes");
-      nodesG.innerHTML = "";
-      CHAPTERS.forEach(ch => {
-        const isSelected = ch.id === selectedId;
-        const isDone = mastered.has(ch.id);
-        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.setAttribute("class", "chapter-node");
-        g.setAttribute("transform", `translate(${ch.pos.x}, ${ch.pos.y})`);
+  function nextRiddle() {
+    ri = (ri + 1) % riddles.length;
+    renderRiddle();
+  }
 
-        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        rect.setAttribute("x", "-78");
-        rect.setAttribute("y", "-28");
-        rect.setAttribute("width", "156");
-        rect.setAttribute("height", "56");
-        rect.setAttribute("rx", "10");
-        rect.setAttribute("fill", isSelected ? ch.color : "var(--card)");
-        rect.setAttribute("stroke", ch.color);
-        rect.setAttribute("stroke-width", isSelected ? "2.5" : "1.8");
-        g.appendChild(rect);
-
-        const badge = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        badge.setAttribute("x", "0");
-        badge.setAttribute("y", "-7");
-        badge.setAttribute("text-anchor", "middle");
-        badge.setAttribute("font-size", "12");
-        badge.setAttribute("font-weight", "600");
-        badge.setAttribute("pointer-events", "none");
-        badge.setAttribute("fill", isSelected ? "#ffffff" : "var(--muted)");
-        badge.textContent = `Chương ${ch.id}${isDone ? " ✓" : ""}`;
-        g.appendChild(badge);
-
-        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        label.setAttribute("x", "0");
-        label.setAttribute("y", "13");
-        label.setAttribute("text-anchor", "middle");
-        label.setAttribute("font-size", "12");
-        label.setAttribute("font-weight", "700");
-        label.setAttribute("pointer-events", "none");
-        label.setAttribute("fill", isSelected ? "#ffffff" : "var(--text)");
-        label.textContent = ch.short;
-        g.appendChild(label);
-
-        g.addEventListener("click", () => {
-          selectedId = ch.id;
-          renderMap();
-          renderDetail();
-        });
-        nodesG.appendChild(g);
-      });
-
-      document.querySelectorAll("#map-edges line").forEach(line => {
-        const from = Number(line.dataset.from);
-        const to = Number(line.dataset.to);
-        const active = from === selectedId || to === selectedId;
-        line.setAttribute("stroke", active ? "var(--primary)" : "var(--muted)");
-        line.setAttribute("stroke-width", active ? "2.5" : "1.5");
-        line.setAttribute("opacity", active ? "1" : "0.3");
-      });
+  function calcAtom() {
+    const zVal = Number(document.getElementById("z").value);
+    const aVal = Number(document.getElementById("a").value);
+    const out = document.getElementById("atomResult");
+    if (!Number.isInteger(zVal) || !Number.isInteger(aVal) || zVal < 1 || zVal > 118 || aVal < zVal) {
+      out.textContent = "Dữ liệu chưa hợp lệ. Cần 1 ≤ Z ≤ 118 và A ≥ Z (số nguyên).";
+      return;
     }
+    out.innerHTML = `<b>Kết quả:</b> p = ${zVal}; e = ${zVal} (nguyên tử trung hòa); n = A − Z = ${aVal - zVal}.`;
+  }
 
-    function renderDetail() {
-      const ch = CHAPTERS.find(c => c.id === selectedId);
-      const body = document.getElementById("map-detail-body");
-      const linked = ch.links.map(id => CHAPTERS.find(c => c.id === id));
-      body.innerHTML = `
-        <div>
-          <span class="badge" style="margin-bottom:8px;">Chương ${ch.id}</span>
-          <h3 style="margin:0;font-size:16px;font-weight:700;">${ch.title.replace(/^Chương \d+:\s*/, "")}</h3>
-          <p class="muted" style="font-size:13px;margin:6px 0 0;">${ch.summary}</p>
-        </div>
-        <div style="margin-top:12px;">
-          <div class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Trọng tâm</div>
-          <ul class="clean" style="font-size:13px;">
-            ${ch.concepts.slice(0, 4).map(c => `<li>${c}</li>`).join("")}
-          </ul>
-        </div>
-        <div style="margin-top:10px;">
-          <div class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:6px;">Liên kết trực tiếp</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${linked.map(l => `<button type="button" data-jump="${l.id}" class="btn btn-sm">Ch.${l.id}: ${l.short}</button>`).join("")}
-          </div>
-        </div>
-      `;
-      body.querySelectorAll("[data-jump]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedId = Number(btn.dataset.jump);
-          renderMap();
-          renderDetail();
-        });
-      });
-
-      const checkbox = document.getElementById("detail-mastered");
-      checkbox.checked = mastered.has(ch.id);
-      checkbox.onchange = () => {
-        if (checkbox.checked) mastered.add(ch.id);
-        else mastered.delete(ch.id);
-        saveMastered();
-        renderMap();
-        renderChapters();
-      };
-      document.getElementById("goto-chapter-btn").onclick = () => {
-        switchTab("chapters");
-        document.getElementById(`chapter-card-${ch.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-      };
-      document.getElementById("goto-reactions-btn").onclick = () => switchTab("reactions");
-    }
-
-    function renderChapters() {
-      const q = document.getElementById("chapter-search").value.trim().toLowerCase();
-      const book = document.getElementById("book-select").value;
-      const grid = document.getElementById("chapters-grid");
-      const filtered = CHAPTERS.filter(ch => {
-        if (!q) return true;
-        const lessons = ch.lessons[book] || [];
-        return [ch.title, ch.summary, ...lessons, ...ch.concepts, ...ch.formulas.map(f => `${f.name} ${f.expr} ${f.note}`)].join(" ").toLowerCase().includes(q);
-      });
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="card muted" style="text-align:center;">Không tìm thấy nội dung phù hợp với "${q}".</div>`;
-        return;
-      }
-      grid.innerHTML = filtered.map(ch => {
-        const done = mastered.has(ch.id);
-        const lessons = ch.lessons[book] || [];
-        return `
-          <article id="chapter-card-${ch.id}" class="card" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-              <h3 style="margin:0;font-size:15px;font-weight:700;">${ch.title}</h3>
-              <button type="button" data-toggle-master="${ch.id}" class="btn btn-sm" style="${done ? "background:var(--primary);color:var(--primary-fg);border-color:var(--primary);" : ""}">
-                ${done ? "✓ Đã nắm" : "Đánh dấu"}
-              </button>
-            </div>
-            <p class="muted" style="margin:0;font-size:12px;">${ch.summary}</p>
-            <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;">
-              <div class="muted" style="font-size:12px;font-weight:600;margin-bottom:4px;">Danh sách bài học:</div>
-              <div>${lessons.map(l => `<span class="lesson-pill">${l}</span>`).join("")}</div>
-            </div>
-            <ul class="clean" style="font-size:13px;">
-              ${ch.concepts.map(c => `<li>${c}</li>`).join("")}
-            </ul>
-            <div style="border-top:1px solid var(--border);padding-top:6px;">
-              ${ch.formulas.map(f => `
-                <div class="formula-row">
-                  <span style="font-size:12px;font-weight:600;">${f.name}</span>
-                  <span style="font-size:14px;font-weight:700;">${f.expr}</span>
-                </div>
-              `).join("")}
-            </div>
-          </article>
-        `;
-      }).join("");
-      grid.querySelectorAll("[data-toggle-master]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.dataset.toggleMaster);
-          if (mastered.has(id)) mastered.delete(id);
-          else mastered.add(id);
-          saveMastered();
-          renderMap();
-          renderDetail();
-          renderChapters();
-        });
-      });
-    }
-    document.getElementById("chapter-search").addEventListener("input", renderChapters);
-    document.getElementById("book-select").addEventListener("change", renderChapters);
-
-    function renderReactions() {
-      const q = document.getElementById("reaction-search").value.trim().toLowerCase();
-      const cat = document.getElementById("reaction-filter").value;
-      const list = document.getElementById("reactions-list");
-      const filtered = REACTIONS.map((r, i) => ({ ...r, idx: i })).filter(r => {
-        if (cat !== "all" && r.cat !== cat) return false;
-        if (!q) return true;
-        return `${r.title} ${r.eq} ${r.phenom} ${r.detail}`.toLowerCase().includes(q);
-      });
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="card muted" style="text-align:center;">Không tìm thấy phản ứng phù hợp.</div>`;
-        return;
-      }
-      list.innerHTML = filtered.map(r => {
-        const isOpen = r.idx === expandedReactionIdx;
-        return `
-          <div class="rxn-card ${isOpen ? "open" : ""}">
-            <button type="button" data-rxn="${r.idx}" class="rxn-head">
-              <div style="display:flex;justify-content:space-between;width:100%;font-size:12px;">
-                <span class="muted" style="font-weight:600;">Chương ${r.ch}</span>
-                <span style="color:var(--link);font-weight:600;">${isOpen ? "Thu gọn ▲" : "Xem chi tiết ▼"}</span>
-              </div>
-              <div style="font-size:14px;font-weight:700;">${r.title}</div>
-              <div class="rxn-eq">${r.eq}</div>
-            </button>
-            ${isOpen ? `
-              <div class="rxn-body">
-                <div><strong class="muted">Điều kiện:</strong> ${r.cond}</div>
-                <div><strong class="muted">Hiện tượng:</strong> ${r.phenom}</div>
-                <div><strong class="muted">Bản chất &amp; Giải thích:</strong> ${r.detail}</div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-      list.querySelectorAll("[data-rxn]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.rxn);
-          expandedReactionIdx = expandedReactionIdx === idx ? -1 : idx;
-          renderReactions();
-        });
-      });
-    }
-    document.getElementById("reaction-search").addEventListener("input", renderReactions);
-    document.getElementById("reaction-filter").addEventListener("change", renderReactions);
-
-    function initFormulasFilter() {
-      const sel = document.getElementById("formula-filter");
-      CHAPTERS.forEach(ch => {
-        const opt = document.createElement("option");
-        opt.value = String(ch.id);
-        opt.textContent = `Chương ${ch.id}: ${ch.short}`;
-        sel.appendChild(opt);
-      });
-      sel.addEventListener("change", renderFormulas);
-    }
-    function renderFormulas() {
-      const val = document.getElementById("formula-filter").value;
-      const tbody = document.getElementById("formulas-tbody");
-      const rows = [];
-      CHAPTERS.forEach(ch => {
-        if (val !== "all" && String(ch.id) !== val) return;
-        ch.formulas.forEach(f => rows.push({ ch, f }));
-      });
-      tbody.innerHTML = rows.map(({ ch, f }) => `
-        <tr>
-          <td class="muted" style="white-space:nowrap;">Ch.${ch.id}</td>
-          <td style="font-weight:600;">${f.name}</td>
-          <td style="white-space:nowrap;font-size:15px;">${f.expr}</td>
-          <td class="muted">${f.note}</td>
-        </tr>
-      `).join("");
-    }
-
-    function renderQuiz() {
-      const container = document.getElementById("quiz-container");
-      let score = 0;
-      container.innerHTML = QUIZ.map((item, idx) => {
-        const picked = quizAnswers[idx];
-        const answered = picked !== undefined;
-        if (answered && picked === item.answer) score++;
-        return `
-          <div class="quiz-item">
-            <div style="font-weight:600;font-size:14px;">Câu ${idx + 1}. ${item.q}</div>
-            <div class="quiz-opts">
-              ${item.options.map((opt, oIdx) => {
-                let cls = "";
-                if (answered) {
-                  if (oIdx === item.answer) cls = "correct";
-                  else if (oIdx === picked) cls = "wrong";
-                  else cls = "dim";
-                }
-                return `<button type="button" data-q="${idx}" data-o="${oIdx}" class="quiz-opt ${cls}">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
-              }).join("")}
-            </div>
-            ${answered ? `<p class="muted" style="font-size:12px;margin:8px 0 0;"><strong style="color:${picked === item.answer ? "var(--success)" : "var(--error)"};">${picked === item.answer ? "Chính xác!" : "Chưa đúng."}</strong> ${item.explain}</p>` : ""}
-          </div>
-        `;
-      }).join("");
-      document.getElementById("quiz-score").textContent = `Điểm: ${score}/${QUIZ.length}`;
-      container.querySelectorAll("button[data-q]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const qi = Number(btn.dataset.q);
-          if (quizAnswers[qi] !== undefined) return;
-          quizAnswers[qi] = Number(btn.dataset.o);
-          renderQuiz();
-        });
-      });
-    }
-    document.getElementById("quiz-reset").addEventListener("click", () => {
-      quizAnswers = {};
-      renderQuiz();
+  // Bind all static controls cleanly via addEventListener
+  document.getElementById("startBtn").addEventListener("click", () => showTab("lessons"));
+  document.querySelectorAll(".tab[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => showTab(btn.dataset.tab));
+  });
+  document.querySelectorAll("[data-open-lesson]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentLesson = Number(btn.dataset.openLesson) || 0;
+      showTab("lessons");
     });
+  });
+  document.getElementById("topicFilter").addEventListener("change", buildNewQuizDeck);
+  document.getElementById("batchSize").addEventListener("change", buildNewQuizDeck);
+  document.getElementById("newDeckBtn").addEventListener("click", buildNewQuizDeck);
+  document.getElementById("restartQuizBtn").addEventListener("click", buildNewQuizDeck);
+  document.getElementById("nextQuiz").addEventListener("click", nextQuestion);
+  document.getElementById("nextRiddleBtn").addEventListener("click", nextRiddle);
+  document.getElementById("calcAtomBtn").addEventListener("click", calcAtom);
+  document.getElementById("goQuizBtn").addEventListener("click", () => showTab("quiz"));
 
-    updateProgress();
-    renderMap();
-    renderDetail();
-    renderChapters();
-    renderReactions();
-    initFormulasFilter();
-    renderFormulas();
-    renderQuiz();
-  </script>
+  renderLessons();
+  buildNewQuizDeck();
+  renderRiddle();
+  updateStats();
+})();
+</script>
 </body>
 </html>
