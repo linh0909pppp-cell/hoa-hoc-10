@@ -1664,7 +1664,61 @@ sub{bottom:-.22em}
   function pickPraise() {
     return PRAISE_MSGS[Math.floor(Math.random() * PRAISE_MSGS.length)];
   }
+  let __audioCtx = null;
+  function getAudioCtx() {
+    if (!__audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) __audioCtx = new AC();
+    }
+    if (__audioCtx && __audioCtx.state === "suspended") {
+      __audioCtx.resume().catch(() => {});
+    }
+    return __audioCtx;
+  }
+  function playSound(type) {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (type === "good") {
+        // Minecraft achievement-style sparkling chime (C5 -> E5 -> G5 -> C6)
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i === notes.length - 1 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.085);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.085 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + (i === notes.length - 1 ? 0.55 : 0.28));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.085);
+          osc.stop(now + i * 0.085 + (i === notes.length - 1 ? 0.58 : 0.3));
+        });
+      } else if (type === "bad") {
+        // Funny descending wrong-answer buzzer (E3 -> C3)
+        const notes = [196.0, 146.83];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.28);
+        });
+      }
+    } catch (e) {}
+  }
+  window.playSound = playSound;
+
   function showToast(msg, type = "info") {
+    if (type === "good" || type === "bad") playSound(type);
     let wrap = document.getElementById("toastWrap");
     if (!wrap) {
       wrap = document.createElement("div");
@@ -1768,6 +1822,7 @@ sub{bottom:-.22em}
           document.getElementById("speedCorrect").textContent = String(speedCorrectCount);
           fb.className = "feedback show good";
           fb.textContent = `Đúng! +${bonus} điểm (Combo ${speedCombo})`;
+          playSound("good");
         } else {
           speedCombo = 0; streak = 0;
           const roast = pickRoast();
@@ -1858,6 +1913,7 @@ sub{bottom:-.22em}
         if (idx === r.c) {
           btn.classList.add("correct"); score += 5;
           fb.className = "feedback show good"; fb.innerHTML = "Chuẩn! " + r.e;
+          playSound("good");
         } else {
           btn.classList.add("wrong");
           const roast = pickRoast();
